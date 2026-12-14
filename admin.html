@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Portfolio Admin — Linn Htet Aung</title>
+<style>
+  :root{--bg:#0b1020;--panel:#121a33;--panel2:#0f1730;--line:#24315e;--text:#e8edf9;--muted:#9fb0d8;--cyan:#22d3ee;--indigo:#6366f1;--bad:#f87171;--good:#34d399}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;padding:24px 16px 80px}
+  main{max-width:880px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+  .sub a{color:var(--cyan)}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+  h2{font-size:16px;margin:0 0 14px;color:var(--cyan)}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input[type=text],input[type=email],input[type=password],input[type=url],textarea,select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    color:var(--text);padding:10px 12px;font:inherit;font-size:14px}
+  textarea{min-height:84px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  .project{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:var(--panel2)}
+  .project-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .project-head strong{font-size:15px}
+  .cats{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+  .cats label{display:flex;align-items:center;gap:6px;margin:0;color:var(--text);font-size:14px}
+  button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);padding:9px 16px;font-size:14px}
+  button:hover{border-color:var(--cyan)}
+  .btn-primary{background:linear-gradient(90deg,var(--cyan),var(--indigo));border:none;color:#06121f;font-weight:700;padding:12px 28px;font-size:15px}
+  .btn-danger{color:var(--bad)}
+  .btn-small{padding:5px 10px;font-size:13px}
+  .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;
+    background:var(--bg);padding:14px 0}
+  #status{font-size:14px}
+  #status.ok{color:var(--good)} #status.err{color:var(--bad)}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  input[type=file]{width:100%;color:var(--muted);font-size:13px;margin-top:4px}
+  .img-preview{display:none;max-width:100%;border-radius:10px;border:1px solid var(--line);margin:8px 0}
+  .img-preview.round{width:110px;height:110px;object-fit:cover;border-radius:50%}
+  .img-preview.wide{width:100%;height:160px;object-fit:cover}
+  .img-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .button-row{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--panel2)}
+  .color-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .color-field{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .color-field label{margin:0;color:var(--text);font-size:14px;flex:1}
+  .color-field input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+  .color-field .hex{font-size:12px;color:var(--muted);font-family:monospace}
+  input[type=range]{width:100%;accent-color:var(--cyan)}
+  .checks{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+  .checks label{display:flex;align-items:center;gap:6px;margin:0;color:var(--text);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Portfolio Admin</h1>
+  <p class="sub">Edit your portfolio content and save — changes go live immediately, no redeploy needed.
+     <a href="/" target="_blank" rel="noopener">View site ↗</a></p>
+
+  <section>
+    <h2>Login</h2>
+    <label for="password">Admin password</label>
+    <input type="password" id="password" autocomplete="current-password" placeholder="Enter admin password">
+    <p class="hint">Kept only in this browser tab (sessionStorage) and sent with the save request.</p>
+  </section>
+
+  <section>
+    <h2>Contact &amp; About</h2>
+    <div class="row">
+      <div>
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" autocomplete="tel">
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email">
+      </div>
+    </div>
+    <label for="about">About (first paragraph)</label>
+    <textarea id="about"></textarea>
+    <label for="about2">About (second paragraph)</label>
+    <textarea id="about2"></textarea>
+    <label for="about3">About (third paragraph)</label>
+    <textarea id="about3"></textarea>
+    <label>About facts (side list)</label>
+    <div id="aboutFacts"></div>
+    <button type="button" id="addFact">+ Add fact</button>
+    <div class="row">
+      <div>
+        <label for="github">GitHub link (URL)</label>
+        <input type="url" id="github">
+      </div>
+      <div>
+        <label for="githubLabel">GitHub button label</label>
+        <input type="text" id="githubLabel">
+      </div>
+    </div>
+    <label>Profile photo</label>
+    <img id="profilePreview" class="img-preview round" alt="Profile photo preview">
+    <div class="img-tools">
+      <input type="file" id="profileImageFile" accept="image/png,image/jpeg,image/webp,image/gif" style="flex:1;min-width:200px">
+      <button type="button" class="btn-small btn-danger" id="profileImageRemove">Remove photo</button>
+    </div>
+    <p class="hint">Upload replaces the round hero photo (auto-resized to max 400×400). Remove goes back to the built-in photo.</p>
+  </section>
+
+  <section>
+    <h2>Hero</h2>
+    <label for="typedPhrases">Rotating typed phrases (one per line)</label>
+    <textarea id="typedPhrases"></textarea>
+    <label>Hero stats</label>
+    <div id="stats"></div>
+    <button type="button" id="addStat">+ Add stat</button>
+    <label>Hero buttons</label>
+    <p class="hint" style="margin:0 0 12px">Buttons under the hero intro. Links can be https://, mailto:, tel:, a section like #projects, or a page like resume.html. Tick Primary for the highlighted style.</p>
+    <div id="heroButtons"></div>
+    <button type="button" id="addHeroButton">+ Add hero button</button>
+  </section>
+
+  <section>
+    <h2>Headings &amp; labels</h2>
+    <label>Navigation menu labels</label>
+    <div id="navLabels"></div>
+    <label>Section headings</label>
+    <div id="sectionHeadings"></div>
+    <label for="projectsLede">Projects intro text (under the heading)</label>
+    <textarea id="projectsLede"></textarea>
+    <label for="contactLede">Contact intro text (under the heading)</label>
+    <textarea id="contactLede"></textarea>
+    <label>Project filter button labels</label>
+    <div id="filterLabels"></div>
+  </section>
+
+  <section>
+    <h2>Personal Projects</h2>
+    <div id="projects"></div>
+    <button type="button" id="addProject">+ Add project</button>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <div id="education"></div>
+    <button type="button" id="addEducation">+ Add education</button>
+  </section>
+
+  <section>
+    <h2>Dissertation</h2>
+    <label for="dissEyebrow">Eyebrow (small line above the title)</label>
+    <input type="text" id="dissEyebrow">
+    <label for="dissTitle">Title</label>
+    <input type="text" id="dissTitle">
+    <label for="dissBody">Body paragraph</label>
+    <textarea id="dissBody"></textarea>
+    <label for="dissBullets">Bullet points (one per line)</label>
+    <textarea id="dissBullets"></textarea>
+    <label>Dissertation stats</label>
+    <div id="dissStats"></div>
+    <button type="button" id="addDissStat">+ Add stat</button>
+  </section>
+
+  <section>
+    <h2>Skills <span style="color:var(--muted);font-weight:400">(comma-separated)</span></h2>
+    <label for="skillHeadingLanguages">Group heading</label>
+    <input type="text" id="skillHeadingLanguages">
+    <label for="skillsLanguages">Skills in this group</label>
+    <textarea id="skillsLanguages" style="min-height:52px"></textarea>
+    <label for="skillHeadingFrontend">Group heading</label>
+    <input type="text" id="skillHeadingFrontend">
+    <label for="skillsFrontend">Skills in this group</label>
+    <textarea id="skillsFrontend" style="min-height:52px"></textarea>
+    <label for="skillHeadingBackend">Group heading</label>
+    <input type="text" id="skillHeadingBackend">
+    <label for="skillsBackend">Skills in this group</label>
+    <textarea id="skillsBackend" style="min-height:52px"></textarea>
+    <label for="skillHeadingAi">Group heading</label>
+    <input type="text" id="skillHeadingAi">
+    <label for="skillsAi">Skills in this group</label>
+    <textarea id="skillsAi" style="min-height:52px"></textarea>
+  </section>
+
+  <section>
+    <h2>Buttons</h2>
+    <p class="hint" style="margin:0 0 12px">Extra buttons shown in the Contact section (e.g. LinkedIn, CV download). Links can start with https://, mailto: or tel:</p>
+    <div id="buttons"></div>
+    <button type="button" id="addButton">+ Add button</button>
+  </section>
+
+  <section>
+    <h2>Resume page</h2>
+    <p class="hint" style="margin:0 0 4px">Edits the <a href="/resume.html" target="_blank" rel="noopener" style="color:var(--cyan)">resume.html</a> page. Phone/email above also apply there; its projects, skills and education sync from the editors above.</p>
+    <label for="resumeName">Name</label>
+    <input type="text" id="resumeName">
+    <label for="resumeRole">Role line</label>
+    <input type="text" id="resumeRole">
+    <div class="row">
+      <div>
+        <label for="resumeGithub">GitHub link (URL)</label>
+        <input type="url" id="resumeGithub">
+      </div>
+      <div>
+        <label for="resumePortfolio">Portfolio link (URL)</label>
+        <input type="url" id="resumePortfolio">
+      </div>
+    </div>
+    <label>Resume section headings</label>
+    <div id="resumeHeadings"></div>
+    <label for="resumeProfile">Profile paragraph</label>
+    <textarea id="resumeProfile"></textarea>
+    <label>Experience</label>
+    <div id="experience"></div>
+    <button type="button" id="addExperience">+ Add experience</button>
+    <label for="resumeProjectsIntro">Projects intro text</label>
+    <textarea id="resumeProjectsIntro" style="min-height:52px"></textarea>
+    <label for="resumeDissIntro">Dissertation line (above the title)</label>
+    <input type="text" id="resumeDissIntro">
+    <label for="resumeDissTitle">Dissertation title on resume</label>
+    <input type="text" id="resumeDissTitle">
+    <label for="resumeAdditional">Additional (one per line)</label>
+    <textarea id="resumeAdditional" style="min-height:52px"></textarea>
+  </section>
+
+  <section>
+    <h2>Design</h2>
+    <label>Colours</label>
+    <div class="color-grid" id="designColors"></div>
+
+    <label for="designRadius">Corner radius: <span id="designRadiusValue">16</span>px</label>
+    <input type="range" id="designRadius" min="0" max="32" step="1" value="16">
+
+    <div class="row">
+      <div>
+        <label for="designFontHead">Heading font</label>
+        <select id="designFontHead"></select>
+      </div>
+      <div>
+        <label for="designFontBody">Body font</label>
+        <select id="designFontBody"></select>
+      </div>
+    </div>
+
+    <label for="designBrandName">Brand name (top-left)</label>
+    <input type="text" id="designBrandName">
+    <label for="designHeroEyebrow">Hero eyebrow (small line above your name)</label>
+    <input type="text" id="designHeroEyebrow">
+    <label for="designHeroTitle">Hero title (your name)</label>
+    <input type="text" id="designHeroTitle">
+    <label for="designHeroIntro">Hero intro paragraph</label>
+    <textarea id="designHeroIntro"></textarea>
+    <label for="designFooterText">Footer text</label>
+    <input type="text" id="designFooterText">
+
+    <label>Show sections</label>
+    <div class="checks" id="designSections"></div>
+
+    <p style="margin-top:18px">
+      <button type="button" id="resetDesign">Reset design to defaults</button>
+    </p>
+    <p class="hint">Design changes apply when you Save &amp; publish. Reset only clears the fields above — save afterwards to publish the reset.</p>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn-primary" id="save">Save &amp; publish</button>
+    <span id="status" role="status"></span>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+// Current live content from index.html — used to prefill before first save.
+var DEFAULTS = {
+  phone: "+44 7352 164369",
+  email: "linnhtetaung3171997@gmail.com",
+  about: "I'm an MSc student at the University of Greenwich in London, working at the intersection of artificial intelligence and engineering. My dissertation applies AI-enhanced parameter identification to electric-vehicle battery models, and I turn that research into working software people can open in a browser.",
+  site: {
+    github: "https://github.com/LinnHtetAung87",
+    githubLabel: "github.com/LinnHtetAung87",
+    nav: { about: "About", projects: "Projects", dissertation: "Dissertation",
+           education: "Education", skills: "Skills", contact: "Contact" },
+    headings: { about: "About", projects: "Personal Projects",
+                dissertation: "Dissertation Highlight", education: "Education",
+                skills: "Skills", contact: "Get in Touch" },
+    filters: { all: "All", ai: "AI & Data", fullstack: "Full-Stack", mcp: "MCP Tools" },
+    skillHeadings: { languages: "Languages", frontend: "Front End",
+                     backend: "Back End & Cloud", ai: "AI & Modelling" },
+    projectsLede: "My own live applications, designed, built and deployed by me independently — personal projects, separate from my university studies. Click through — they all run in your browser.",
+    contactLede: "I'm looking for software engineering and AI internship opportunities in the UK. The fastest way to reach me is email — I reply promptly.",
+    aboutMore: [
+      "Separately from my university work, I build and deploy my own full-stack applications end to end: React and TypeScript front ends, Node/Express and FastAPI back ends, MongoDB Atlas persistence, and Model Context Protocol (MCP) servers that expose each app's capabilities as tools for AI assistants. Thirteen of my personal apps are live today on Vercel and Render.",
+      "I'm currently looking for software engineering and AI internships in the UK where I can bring this mix of modelling rigour and shipping real products."
+    ],
+    aboutFacts: [
+      { label: "Based in", value: "London, UK" },
+      { label: "Studying", value: "MSc, University of Greenwich" },
+      { label: "Focus", value: "AI for engineering · Full-stack" },
+      { label: "Currently", value: "Seeking internships" }
+    ]
+  },
+  heroButtons: [
+    { label: "View Projects", url: "#projects", primary: true },
+    { label: "GitHub", url: "https://github.com/LinnHtetAung87", primary: false },
+    { label: "Contact", url: "#contact", primary: false }
+  ],
+  projects: [
+    { title: "EV Battery Studio", category: "ai fullstack mcp",
+      description: "A battery-modelling studio built around my dissertation: HPPC parameter identification, drive-cycle simulation on real WLTP/US06/FTP-75 traces, EIS simulation and fitting, a physics-informed neural network (PINN) lab, pack building, state-of-health and second-life grading — with login, experiment sharing and a 21-tool MCP server.",
+      tags: ["FastAPI", "TypeScript", "MongoDB", "MCP · 21 tools"],
+      link: "https://ev-studio-modern.vercel.app" },
+    { title: "NASA Space Explorer", category: "fullstack mcp",
+      description: "Live space data in one place: Astronomy Picture of the Day, ISS tracking with pass predictions, near-Earth asteroids, launch countdowns, EPIC Earth imagery and people in space. Installable PWA with MongoDB caching and an 8-tool MCP server.",
+      tags: ["Node/Express", "NASA APIs", "PWA", "MCP · 8 tools"],
+      link: "https://nasa-space-explorer-zeta.vercel.app" },
+    { title: "Weather Live", category: "fullstack mcp",
+      description: "Forecasts, live rain radar, air quality and pollen counts, favourite cities and next-hour rain alerts — with an English/Burmese interface, MongoDB persistence and a 6-tool MCP server.",
+      tags: ["JavaScript", "Open-Meteo", "Radar", "MCP · 6 tools"],
+      link: "https://weather-app-delta-seven-18.vercel.app" },
+    { title: "Amazon SP-API Dashboard", category: "fullstack mcp",
+      description: "Full-stack integration with Amazon's Selling Partner API: Login with Amazon OAuth, order retrieval and history snapshots in MongoDB, and read-only MCP tools. Currently running against Amazon's sandbox environment.",
+      tags: ["React", "Express", "OAuth", "Sandbox"],
+      link: "https://amazon-sp-api-fullstack.vercel.app" },
+    { title: "Linn Tech Store", category: "fullstack",
+      description: "A luxury e-commerce storefront with cart, checkout and customer accounts, controlled from a role-based admin panel (Admin / Manager / Staff permission matrix) with live design management and promo banners.",
+      tags: ["React", "Bootstrap", "RBAC", "localStorage"],
+      link: "https://react-admin-dashboard-linn-htet-aungs-projects-f8ae575e.vercel.app" },
+    { title: "Realtime Chat App", category: "fullstack",
+      description: "A full-stack realtime chat application deployed on Render, with live messaging between connected users.",
+      tags: ["Node.js", "Realtime", "Render"],
+      link: "https://fullstack-chat-app-2s5r.onrender.com" },
+    { title: "ChatGPT Laravel", category: "ai fullstack",
+      description: "An AI chat web app built with Laravel and Docker, letting visitors chat with ChatGPT from the browser.",
+      tags: ["Laravel", "Docker", "OpenAI", "Render"],
+      link: "https://chat-gpt-laravel.onrender.com" },
+    { title: "AI Chat Assistant", category: "ai fullstack",
+      description: "An AI assistant chat interface built with Node and deployed on Render.",
+      tags: ["Node.js", "AI", "Render"],
+      link: "https://ai-bot-tqg9.onrender.com" },
+    { title: "Weather App — Django", category: "fullstack",
+      description: "A Python/Django weather app using the OpenWeather API to search conditions for any city.",
+      tags: ["Python", "Django", "OpenWeather API", "Render"],
+      link: "https://weather-app-uj8r.onrender.com" },
+    { title: "QR Exporting", category: "fullstack",
+      description: "A production Laravel app for product and QR management: role-based admin, categories and collections, CSV import/export, QR label printing, Burmese PDF export, activity log and an English/Myanmar toggle, backed by Neon Postgres and deployed on Render with Docker.",
+      tags: ["Laravel", "PHP", "Docker", "PostgreSQL", "Render"],
+      link: "https://qr-export-development.onrender.com" }
+  ],
+  skills: {
+    languages: ["Python", "PHP", "TypeScript", "JavaScript", "MATLAB"],
+    frontend: ["React", "Vite", "Bootstrap", "PWA", "Responsive UI"],
+    backend: ["Laravel", "Node / Express", "FastAPI", "REST APIs", "MongoDB Atlas", "PostgreSQL", "Docker", "Vercel", "Render"],
+    ai: ["MCP servers", "LSTM", "PINNs", "TensorFlow.js", "Battery ECMs", "Least-squares fitting"]
+  },
+  buttons: [],
+  education: [
+    { title: "MSc Artificial Intelligence Engineering", school: "University of Greenwich, London",
+      period: "2026–2027", description: "In progress." },
+    { title: "BSc (Hons) Computing Information Systems", school: "", period: "2021–2022", description: "" },
+    { title: "Level 5 Diploma in Computing", school: "", period: "2018–2019", description: "" },
+    { title: "Level 4 Diploma in Computing", school: "", period: "2017–2018", description: "" }
+  ],
+  typedPhrases: [
+    "AI-enhanced engineering tools.",
+    "full-stack web applications.",
+    "MCP servers for AI assistants.",
+    "battery models that ship."
+  ],
+  stats: [
+    { value: "10", label: "live apps deployed" },
+    { value: "38", label: "MCP tools shipped" },
+    { value: "102647", label: "HPPC samples analysed" }
+  ],
+  dissertation: {
+    eyebrow: "MSc Dissertation · University of Greenwich",
+    title: "AI-Enhanced Equivalent Circuit Model Parameter Identification for EV Batteries",
+    body: "Identifying the parameters of a second-order (2RC) Thevenin equivalent circuit model from real Panasonic NCR18650PF HPPC test data — combining a corrected least-squares fitting procedure with sensitivity and residual diagnostics, then extending toward LSTM-estimated parameters and physics-informed neural networks. The work powers the EV Battery Studio above.",
+    bullets: [
+      "Corrected least-squares identification of 2RC parameters across 64 HPPC pulses, with sensitivity and residual diagnostics.",
+      "LSTM-estimated parameters validated in a MATLAB Simulink 2RC model.",
+      "Data prepared for a physics-informed neural network (PINN) with leakage-safe splits."
+    ],
+    stats: [
+      { value: "102647", label: "HPPC samples" },
+      { value: "64", label: "current pulses" },
+      { value: "25.08 mΩ", label: "median R₀" },
+      { value: "0.976", label: "R²" },
+      { value: "2.55 mV", label: "median RMSE" }
+    ]
+  },
+  resume: {
+    name: "Linn Htet Aung",
+    github: "https://github.com/LinnHtetAung87",
+    githubLabel: "github.com/LinnHtetAung87",
+    portfolio: "https://linn-portfolio-lac.vercel.app",
+    portfolioLabel: "linn-portfolio-lac.vercel.app",
+    headings: { profile: "Profile", skills: "Technical Skills", experience: "Experience",
+                projects: "Personal Projects", education: "Education & Research",
+                additional: "Additional" },
+    projectsIntro: "Independent projects designed, built and deployed by me — separate from my university studies and employment.",
+    dissertationIntro: "Dissertation / project (ELEE1166), presented 9 Dec 2026:",
+    dissertationTitle: "AI-Enhanced Equivalent Circuit Model Parameter Identification for EV Batteries",
+    role: "AI & Full-Stack Developer",
+    profile: "Software engineer and MSc student building and deploying my own full-stack web applications end to end — 13 live personal projects, independent of my university studies, across Vercel and Render, with MongoDB Atlas and PostgreSQL persistence and Model Context Protocol (MCP) tool endpoints on the main apps. Dissertation research on AI-enhanced battery modelling for electric vehicles. Looking for software engineering and AI internship opportunities in the UK.",
+    experience: [
+      { title: "Software Quality Engineer", company: "Activate Interactive Pte Ltd",
+        period: "2024–2026", description: "Also studied the Thai language during this period." },
+      { title: "Junior Software Engineer, then Mid Software Engineer",
+        company: "Capital Knowledge Myanmar", period: "2023–2024", description: "" },
+      { title: "Quick Q Innovation", company: "", period: "2022–2023", description: "" }
+    ],
+    additional: ["Microsoft Cyber Genius Challenge Masterclass (8 Dec 2026) — Microsoft Defender XDR and Purview."]
+  },
+  design: {
+    colors: { bg: "#0b1020", bgAlt: "#0e1430", text: "#e8ecf6", muted: "#9aa6c2",
+              accent: "#22d3ee", accent2: "#818cf8" },
+    radius: 16,
+    fontHead: "Space Grotesk",
+    fontBody: "Inter",
+    texts: {
+      brandName: "Linn Htet Aung",
+      heroEyebrow: "MSc Student · University of Greenwich, London",
+      heroTitle: "Linn Htet Aung",
+      heroIntro: "AI for engineering meets full-stack development. I design, build and deploy complete web applications end to end — from battery-modelling research tools to live data dashboards — with Python, React, MongoDB and Model Context Protocol (MCP) endpoints.",
+      footerText: "Built with HTML, CSS & JavaScript · Deployed on Vercel"
+    },
+    sections: { about: true, projects: true, dissertation: true, education: true, skills: true, contact: true }
+  }
+};
+
+var DESIGN_COLOR_FIELDS = [
+  { key: "bg", label: "Background" },
+  { key: "bgAlt", label: "Alt background" },
+  { key: "text", label: "Text" },
+  { key: "muted", label: "Muted text" },
+  { key: "accent", label: "Accent" },
+  { key: "accent2", label: "Accent 2" }
+];
+var DESIGN_FONTS = ["Space Grotesk", "Inter", "Poppins", "Montserrat",
+  "Playfair Display", "Roboto", "Open Sans", "Lato"];
+var DESIGN_SECTION_FIELDS = [
+  { key: "about", label: "About" },
+  { key: "projects", label: "Projects" },
+  { key: "dissertation", label: "Dissertation" },
+  { key: "education", label: "Education" },
+  { key: "skills", label: "Skills" },
+  { key: "contact", label: "Contact" }
+];
+
+var CATEGORIES = [
+  { value: "ai", label: "AI & Data" },
+  { value: "fullstack", label: "Full-Stack" },
+  { value: "mcp", label: "MCP Tools" }
+];
+
+
+// Label editor groups: holder element, id prefix, [key, admin label] pairs.
+var LABEL_GROUPS = [
+  { holder: "navLabels", prefix: "nav", fields: [
+    ["about", "About link"], ["projects", "Projects link"],
+    ["dissertation", "Dissertation link"], ["education", "Education link"],
+    ["skills", "Skills link"], ["contact", "Contact link"] ] },
+  { holder: "sectionHeadings", prefix: "heading", fields: [
+    ["about", "About heading"], ["projects", "Projects heading"],
+    ["dissertation", "Dissertation heading"], ["education", "Education heading"],
+    ["skills", "Skills heading"], ["contact", "Contact heading"] ] },
+  { holder: "filterLabels", prefix: "filter", fields: [
+    ["all", "All filter"], ["ai", "AI filter"],
+    ["fullstack", "Full-stack filter"], ["mcp", "MCP filter"] ] },
+  { holder: "resumeHeadings", prefix: "resumeHeading", fields: [
+    ["profile", "Profile heading"], ["skills", "Skills heading"],
+    ["experience", "Experience heading"], ["projects", "Projects heading"],
+    ["education", "Education heading"], ["additional", "Additional heading"] ] }
+];
+
+function buildLabelControls() {
+  LABEL_GROUPS.forEach(function (group) {
+    var holder = $(group.holder);
+    if (!holder) return;
+    holder.textContent = "";
+    var row = document.createElement("div");
+    row.className = "row";
+    group.fields.forEach(function (field) {
+      var wrap = document.createElement("div");
+      var label = document.createElement("label");
+      label.textContent = field[1];
+      label.htmlFor = group.prefix + "-" + field[0];
+      var input = document.createElement("input");
+      input.type = "text";
+      input.id = group.prefix + "-" + field[0];
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      row.appendChild(wrap);
+    });
+    holder.appendChild(row);
+  });
+}
+
+function fillLabels(prefix, values, defaults) {
+  var merged = Object.assign({}, defaults || {}, values || {});
+  Object.keys(merged).forEach(function (key) {
+    var input = $(prefix + "-" + key);
+    if (input) input.value = merged[key] || "";
+  });
+}
+
+function collectLabels(prefix, defaults) {
+  var out = {};
+  Object.keys(defaults || {}).forEach(function (key) {
+    var input = $(prefix + "-" + key);
+    out[key] = input ? input.value.trim() : defaults[key];
+  });
+  return out;
+}
+
+function mergeSite(site) {
+  var s = (site && typeof site === "object") ? site : {};
+  var def = DEFAULTS.site;
+  return {
+    github: s.github || def.github,
+    githubLabel: s.githubLabel || def.githubLabel,
+    nav: Object.assign({}, def.nav, s.nav || {}),
+    headings: Object.assign({}, def.headings, s.headings || {}),
+    filters: Object.assign({}, def.filters, s.filters || {}),
+    skillHeadings: Object.assign({}, def.skillHeadings, s.skillHeadings || {}),
+    projectsLede: s.projectsLede || def.projectsLede,
+    contactLede: s.contactLede || def.contactLede,
+    aboutMore: (Array.isArray(s.aboutMore) && s.aboutMore.length) ? s.aboutMore : def.aboutMore,
+    aboutFacts: (Array.isArray(s.aboutFacts) && s.aboutFacts.length) ? s.aboutFacts : def.aboutFacts
+  };
+}
+
+function $(id) { return document.getElementById(id); }
+function splitList(text) {
+  return String(text || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+}
+function splitLines(text) {
+  return String(text || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+}
+function setStatus(msg, ok) {
+  var el = $("status");
+  el.textContent = msg;
+  el.className = ok ? "ok" : "err";
+}
+
+// ---------- Image upload (downscaled data URLs) ----------
+var pendingImages = 0;
+var profileImageData = null;
+
+function isDataImage(value) {
+  return typeof value === "string" && /^data:image\//i.test(value);
+}
+
+// Read a chosen file, downscale on a canvas, hand back a JPEG data URL.
+function downscaleImage(file, maxWidth, maxHeight, quality, done) {
+  if (!file) return;
+  if (!/^image\//.test(file.type)) {
+    setStatus("That file is not an image.", false);
+    return;
+  }
+  pendingImages++;
+  setStatus("Processing image…", true);
+  var reader = new FileReader();
+  reader.onerror = function () {
+    pendingImages--;
+    setStatus("Could not read that image file.", false);
+  };
+  reader.onload = function () {
+    var img = new Image();
+    img.onerror = function () {
+      pendingImages--;
+      setStatus("Could not load that image.", false);
+    };
+    img.onload = function () {
+      var scale = Math.min(1, maxWidth / img.width, maxHeight / img.height);
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      pendingImages--;
+      setStatus("Image ready — remember to Save & publish.", true);
+      done(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Upload + preview + remove control. get/set via the returned object.
+function makeImageField(labelText, initial, previewClass, maxWidth, maxHeight, quality) {
+  var wrap = document.createElement("div");
+  var label = document.createElement("label");
+  label.textContent = labelText;
+  wrap.appendChild(label);
+
+  var preview = document.createElement("img");
+  preview.className = "img-preview " + previewClass;
+  preview.alt = labelText + " preview";
+  wrap.appendChild(preview);
+
+  var tools = document.createElement("div");
+  tools.className = "img-tools";
+  var file = document.createElement("input");
+  file.type = "file";
+  file.accept = "image/png,image/jpeg,image/webp,image/gif";
+  file.style.flex = "1";
+  file.style.minWidth = "200px";
+  var remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn-small btn-danger";
+  remove.textContent = "Remove image";
+  tools.appendChild(file);
+  tools.appendChild(remove);
+  wrap.appendChild(tools);
+
+  var state = { data: isDataImage(initial) ? initial : null };
+  function refresh() {
+    if (state.data) {
+      preview.src = state.data;
+      preview.style.display = "block";
+      remove.style.display = "";
+    } else {
+      preview.removeAttribute("src");
+      preview.style.display = "none";
+      remove.style.display = "none";
+    }
+  }
+  file.addEventListener("change", function () {
+    downscaleImage(file.files[0], maxWidth, maxHeight, quality, function (dataUrl) {
+      state.data = dataUrl;
+      refresh();
+    });
+    file.value = "";
+  });
+  remove.addEventListener("click", function () {
+    state.data = null;
+    refresh();
+  });
+  refresh();
+  return { wrap: wrap, state: state };
+}
+
+function makeField(labelText, value, multiline) {
+  var wrap = document.createElement("div");
+  var label = document.createElement("label");
+  label.textContent = labelText;
+  var input = document.createElement(multiline ? "textarea" : "input");
+  if (!multiline) input.type = "text";
+  input.value = value || "";
+  wrap.appendChild(label);
+  wrap.appendChild(input);
+  return { wrap: wrap, input: input };
+}
+
+function projectCard(project, index) {
+  var card = document.createElement("div");
+  card.className = "project";
+
+  var head = document.createElement("div");
+  head.className = "project-head";
+  var title = document.createElement("strong");
+  title.textContent = "Project " + (index + 1);
+  var btns = document.createElement("span");
+  var up = document.createElement("button");
+  up.type = "button"; up.className = "btn-small"; up.textContent = "↑";
+  up.title = "Move up";
+  up.addEventListener("click", function () {
+    var prev = card.previousElementSibling;
+    if (prev) card.parentNode.insertBefore(card, prev);
+    renumber();
+  });
+  var down = document.createElement("button");
+  down.type = "button"; down.className = "btn-small"; down.textContent = "↓";
+  down.title = "Move down";
+  down.addEventListener("click", function () {
+    var next = card.nextElementSibling;
+    if (next) card.parentNode.insertBefore(next, card);
+    renumber();
+  });
+  var remove = document.createElement("button");
+  remove.type = "button"; remove.className = "btn-small btn-danger"; remove.textContent = "Remove";
+  remove.addEventListener("click", function () { card.remove(); renumber(); });
+  btns.appendChild(up); btns.appendChild(down); btns.appendChild(remove);
+  head.appendChild(title); head.appendChild(btns);
+  card.appendChild(head);
+
+  var fTitle = makeField("Title", project.title);
+  fTitle.input.className = "p-title";
+  var fDesc = makeField("Description", project.description, true);
+  fDesc.input.className = "p-description";
+  var fLink = makeField("Live link (URL)", project.link);
+  fLink.input.className = "p-link";
+  fLink.input.type = "url";
+  var fTags = makeField("Tags (comma-separated)",
+    Array.isArray(project.tags) ? project.tags.join(", ") : (project.tags || ""));
+  fTags.input.className = "p-tags";
+  card.appendChild(fTitle.wrap);
+  card.appendChild(fDesc.wrap);
+  card.appendChild(fLink.wrap);
+  card.appendChild(fTags.wrap);
+
+  var fImage = makeImageField("Project image (optional)", project.image, "wide", 800, 800, 0.75);
+  card._imageState = fImage.state;
+  card.appendChild(fImage.wrap);
+
+  var catLabel = document.createElement("label");
+  catLabel.textContent = "Categories (for the filter buttons)";
+  card.appendChild(catLabel);
+  var cats = document.createElement("div");
+  cats.className = "cats";
+  var selected = String(project.category || "").split(/\s+/).filter(Boolean);
+  CATEGORIES.forEach(function (cat) {
+    var lab = document.createElement("label");
+    var box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "p-category";
+    box.value = cat.value;
+    box.checked = selected.indexOf(cat.value) !== -1;
+    lab.appendChild(box);
+    lab.appendChild(document.createTextNode(cat.label));
+    cats.appendChild(lab);
+  });
+  card.appendChild(cats);
+  return card;
+}
+
+function renumber() {
+  var cards = document.querySelectorAll("#projects .project");
+  cards.forEach(function (card, i) {
+    card.querySelector(".project-head strong").textContent = "Project " + (i + 1);
+  });
+}
+
+function renderProjects(projects) {
+  var holder = $("projects");
+  holder.textContent = "";
+  (projects || []).forEach(function (p, i) { holder.appendChild(projectCard(p, i)); });
+}
+
+function buttonRow(button, withPrimary) {
+  var row = document.createElement("div");
+  row.className = "button-row";
+  var head = document.createElement("div");
+  head.className = "project-head";
+  var title = document.createElement("strong");
+  title.textContent = "Button";
+  var remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn-small btn-danger";
+  remove.textContent = "Remove";
+  remove.addEventListener("click", function () { row.remove(); });
+  head.appendChild(title);
+  head.appendChild(remove);
+  row.appendChild(head);
+
+  var fLabel = makeField("Button label", button.label);
+  fLabel.input.className = "b-label";
+  var fUrl = makeField("Button link (URL)", button.url);
+  fUrl.input.className = "b-url";
+  row.appendChild(fLabel.wrap);
+  row.appendChild(fUrl.wrap);
+  if (withPrimary) {
+    var lab = document.createElement("label");
+    lab.style.display = "flex";
+    lab.style.alignItems = "center";
+    lab.style.gap = "6px";
+    var box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "b-primary";
+    box.checked = !!button.primary;
+    lab.appendChild(box);
+    lab.appendChild(document.createTextNode("Primary (highlighted)"));
+    row.appendChild(lab);
+  }
+  return row;
+}
+
+function collectButtons(holderId, withPrimary) {
+  var out = [];
+  document.querySelectorAll("#" + holderId + " .button-row").forEach(function (row) {
+    var label = row.querySelector(".b-label").value.trim();
+    var url = row.querySelector(".b-url").value.trim();
+    if (!label || !url) return;
+    var button = { label: label, url: url };
+    if (withPrimary) {
+      var box = row.querySelector(".b-primary");
+      button.primary = !!(box && box.checked);
+    }
+    out.push(button);
+  });
+  return out;
+}
+
+function renderButtons(buttons, holderId, withPrimary) {
+  var holder = $(holderId || "buttons");
+  holder.textContent = "";
+  (buttons || []).forEach(function (b) {
+    holder.appendChild(buttonRow(b || {}, withPrimary));
+  });
+}
+
+// Generic repeatable entry card (education / stats / experience).
+// fields: [label, className, multiline?]
+function entryCard(name, index, fields, entry, holderId) {
+  var card = document.createElement("div");
+  card.className = "project";
+  var head = document.createElement("div");
+  head.className = "project-head";
+  var title = document.createElement("strong");
+  title.textContent = name + " " + (index + 1);
+  var btns = document.createElement("span");
+  function move(dir) {
+    var sib = dir < 0 ? card.previousElementSibling : card.nextElementSibling;
+    if (sib) card.parentNode.insertBefore(dir < 0 ? card : sib, dir < 0 ? sib : card);
+    renumberEntries(holderId, name);
+  }
+  [["↑", "Move up", -1], ["↓", "Move down", 1]].forEach(function (spec) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "btn-small"; b.textContent = spec[0]; b.title = spec[1];
+    b.addEventListener("click", function () { move(spec[2]); });
+    btns.appendChild(b);
+  });
+  var remove = document.createElement("button");
+  remove.type = "button"; remove.className = "btn-small btn-danger"; remove.textContent = "Remove";
+  remove.addEventListener("click", function () { card.remove(); renumberEntries(holderId, name); });
+  btns.appendChild(remove);
+  head.appendChild(title); head.appendChild(btns);
+  card.appendChild(head);
+  fields.forEach(function (f) {
+    var key = f[1].split("-")[1];
+    var field = makeField(f[0], entry[key], f[2]);
+    field.input.className = f[1];
+    card.appendChild(field.wrap);
+  });
+  return card;
+}
+function renumberEntries(holderId, name) {
+  document.querySelectorAll("#" + holderId + " .project").forEach(function (card, i) {
+    card.querySelector(".project-head strong").textContent = name + " " + (i + 1);
+  });
+}
+function renderEntries(holderId, name, fields, entries) {
+  var holder = $(holderId);
+  holder.textContent = "";
+  (entries || []).forEach(function (e, i) {
+    holder.appendChild(entryCard(name, i, fields, e || {}, holderId));
+  });
+}
+function collectEntries(holderId, fields) {
+  var out = [];
+  document.querySelectorAll("#" + holderId + " .project").forEach(function (card) {
+    var entry = {};
+    fields.forEach(function (f) {
+      entry[f[1].split("-")[1]] = card.querySelector("." + f[1]).value.trim();
+    });
+    out.push(entry);
+  });
+  return out;
+}
+var EDU_FIELDS = [["Title / qualification", "e-title"], ["School / university", "e-school"],
+  ["Period (e.g. 2026–2027)", "e-period"], ["Description (optional)", "e-description", true]];
+var STAT_FIELDS = [["Value", "s-value"], ["Label", "s-label"]];
+var FACT_FIELDS = [["Label", "f-label"], ["Value", "f-value"]];
+var EXP_FIELDS = [["Title", "x-title"], ["Company", "x-company"],
+  ["Period (e.g. 2024–2026)", "x-period"], ["Description (optional)", "x-description", true]];
+function renderEducation(entries) { renderEntries("education", "Education", EDU_FIELDS, entries); }
+
+// ---------- Design editor ----------
+function buildDesignControls() {
+  var colorsHolder = $("designColors");
+  colorsHolder.textContent = "";
+  DESIGN_COLOR_FIELDS.forEach(function (field) {
+    var wrap = document.createElement("div");
+    wrap.className = "color-field";
+    var label = document.createElement("label");
+    label.textContent = field.label;
+    label.htmlFor = "designColor-" + field.key;
+    var hex = document.createElement("span");
+    hex.className = "hex";
+    hex.id = "designColorHex-" + field.key;
+    var input = document.createElement("input");
+    input.type = "color";
+    input.id = "designColor-" + field.key;
+    input.addEventListener("input", function () { hex.textContent = input.value; });
+    wrap.appendChild(label);
+    wrap.appendChild(hex);
+    wrap.appendChild(input);
+    colorsHolder.appendChild(wrap);
+  });
+
+  ["designFontHead", "designFontBody"].forEach(function (id) {
+    var select = $(id);
+    select.textContent = "";
+    DESIGN_FONTS.forEach(function (name) {
+      var option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+  });
+
+  var sectionsHolder = $("designSections");
+  sectionsHolder.textContent = "";
+  DESIGN_SECTION_FIELDS.forEach(function (field) {
+    var lab = document.createElement("label");
+    var box = document.createElement("input");
+    box.type = "checkbox";
+    box.id = "designSection-" + field.key;
+    lab.appendChild(box);
+    lab.appendChild(document.createTextNode(field.label));
+    sectionsHolder.appendChild(lab);
+  });
+
+  $("designRadius").addEventListener("input", function () {
+    $("designRadiusValue").textContent = $("designRadius").value;
+  });
+}
+
+function mergeDesign(design) {
+  var d = (design && typeof design === "object") ? design : {};
+  var def = DEFAULTS.design;
+  return {
+    colors: Object.assign({}, def.colors, d.colors || {}),
+    radius: (d.radius === undefined || d.radius === null) ? def.radius : d.radius,
+    fontHead: DESIGN_FONTS.indexOf(d.fontHead) !== -1 ? d.fontHead : def.fontHead,
+    fontBody: DESIGN_FONTS.indexOf(d.fontBody) !== -1 ? d.fontBody : def.fontBody,
+    texts: Object.assign({}, def.texts, d.texts || {}),
+    sections: Object.assign({}, def.sections, d.sections || {})
+  };
+}
+
+function fillDesign(design) {
+  var d = mergeDesign(design);
+  DESIGN_COLOR_FIELDS.forEach(function (field) {
+    var value = d.colors[field.key];
+    if (!/^#[0-9a-f]{6}$/i.test(value || "")) value = DEFAULTS.design.colors[field.key];
+    $("designColor-" + field.key).value = value;
+    $("designColorHex-" + field.key).textContent = value;
+  });
+  var radius = Math.max(0, Math.min(32, Math.round(Number(d.radius) || 0)));
+  $("designRadius").value = radius;
+  $("designRadiusValue").textContent = radius;
+  $("designFontHead").value = d.fontHead;
+  $("designFontBody").value = d.fontBody;
+  $("designBrandName").value = d.texts.brandName || "";
+  $("designHeroEyebrow").value = d.texts.heroEyebrow || "";
+  $("designHeroTitle").value = d.texts.heroTitle || "";
+  $("designHeroIntro").value = d.texts.heroIntro || "";
+  $("designFooterText").value = d.texts.footerText || "";
+  DESIGN_SECTION_FIELDS.forEach(function (field) {
+    $("designSection-" + field.key).checked = d.sections[field.key] !== false;
+  });
+}
+
+function collectDesign() {
+  var colors = {};
+  DESIGN_COLOR_FIELDS.forEach(function (field) {
+    colors[field.key] = $("designColor-" + field.key).value;
+  });
+  var sections = {};
+  DESIGN_SECTION_FIELDS.forEach(function (field) {
+    sections[field.key] = $("designSection-" + field.key).checked;
+  });
+  return {
+    colors: colors,
+    radius: Number($("designRadius").value),
+    fontHead: $("designFontHead").value,
+    fontBody: $("designFontBody").value,
+    texts: {
+      brandName: $("designBrandName").value.trim(),
+      heroEyebrow: $("designHeroEyebrow").value.trim(),
+      heroTitle: $("designHeroTitle").value.trim(),
+      heroIntro: $("designHeroIntro").value.trim(),
+      footerText: $("designFooterText").value.trim()
+    },
+    sections: sections
+  };
+}
+
+function fillForm(data) {
+  $("phone").value = data.phone || "";
+  $("email").value = data.email || "";
+  $("about").value = data.about || "";
+  var site = mergeSite(data.site);
+  $("about2").value = site.aboutMore[0] || "";
+  $("about3").value = site.aboutMore[1] || "";
+  renderEntries("aboutFacts", "Fact", FACT_FIELDS, site.aboutFacts);
+  $("github").value = site.github || "";
+  $("githubLabel").value = site.githubLabel || "";
+  fillLabels("nav", site.nav, DEFAULTS.site.nav);
+  fillLabels("heading", site.headings, DEFAULTS.site.headings);
+  fillLabels("filter", site.filters, DEFAULTS.site.filters);
+  $("projectsLede").value = site.projectsLede || "";
+  $("contactLede").value = site.contactLede || "";
+  renderButtons(
+    Array.isArray(data.heroButtons) && data.heroButtons.length
+      ? data.heroButtons : DEFAULTS.heroButtons,
+    "heroButtons", true);
+  renderProjects(Array.isArray(data.projects) ? data.projects : []);
+  profileImageData = isDataImage(data.profileImage) ? data.profileImage : null;
+  refreshProfilePreview();
+  renderButtons(Array.isArray(data.buttons) ? data.buttons : []);
+  renderEducation(Array.isArray(data.education) ? data.education : []);
+  $("typedPhrases").value = (Array.isArray(data.typedPhrases) && data.typedPhrases.length
+    ? data.typedPhrases : DEFAULTS.typedPhrases).join("\n");
+  renderEntries("stats", "Stat", STAT_FIELDS,
+    Array.isArray(data.stats) && data.stats.length ? data.stats : DEFAULTS.stats);
+  var diss = Object.assign({}, DEFAULTS.dissertation, data.dissertation || {});
+  $("dissEyebrow").value = diss.eyebrow || "";
+  $("dissTitle").value = diss.title || "";
+  $("dissBody").value = diss.body || "";
+  $("dissBullets").value = (Array.isArray(diss.bullets) ? diss.bullets : []).join("\n");
+  renderEntries("dissStats", "Stat", STAT_FIELDS,
+    Array.isArray(diss.stats) && diss.stats.length ? diss.stats : DEFAULTS.dissertation.stats);
+  var resume = Object.assign({}, DEFAULTS.resume, data.resume || {});
+  resume.headings = Object.assign({}, DEFAULTS.resume.headings,
+    (data.resume && data.resume.headings) || {});
+  $("resumeName").value = resume.name || "";
+  $("resumeGithub").value = resume.github || "";
+  $("resumePortfolio").value = resume.portfolio || "";
+  fillLabels("resumeHeading", resume.headings, DEFAULTS.resume.headings);
+  $("resumeProjectsIntro").value = resume.projectsIntro || "";
+  $("resumeDissIntro").value = resume.dissertationIntro || "";
+  $("resumeDissTitle").value = resume.dissertationTitle || "";
+  $("resumeRole").value = resume.role || "";
+  $("resumeProfile").value = resume.profile || "";
+  renderEntries("experience", "Experience", EXP_FIELDS,
+    Array.isArray(resume.experience) ? resume.experience : []);
+  $("resumeAdditional").value =
+    (Array.isArray(resume.additional) ? resume.additional : []).join("\n");
+  fillDesign(data.design);
+  $("skillHeadingLanguages").value = site.skillHeadings.languages || "";
+  $("skillHeadingFrontend").value = site.skillHeadings.frontend || "";
+  $("skillHeadingBackend").value = site.skillHeadings.backend || "";
+  $("skillHeadingAi").value = site.skillHeadings.ai || "";
+  var skills = data.skills || {};
+  $("skillsLanguages").value = (skills.languages || []).join(", ");
+  $("skillsFrontend").value = (skills.frontend || []).join(", ");
+  $("skillsBackend").value = (skills.backend || []).join(", ");
+  $("skillsAi").value = (skills.ai || []).join(", ");
+}
+
+function collect() {
+  var projects = [];
+  document.querySelectorAll("#projects .project").forEach(function (card) {
+    var cats = [];
+    card.querySelectorAll(".p-category").forEach(function (box) {
+      if (box.checked) cats.push(box.value);
+    });
+    var project = {
+      title: card.querySelector(".p-title").value.trim(),
+      description: card.querySelector(".p-description").value.trim(),
+      link: card.querySelector(".p-link").value.trim(),
+      tags: splitList(card.querySelector(".p-tags").value),
+      category: cats.join(" ")
+    };
+    if (card._imageState && card._imageState.data) project.image = card._imageState.data;
+    projects.push(project);
+  });
+  var education = collectEntries("education", EDU_FIELDS);
+  var buttons = collectButtons("buttons", false);
+  var aboutMore = [$("about2").value.trim(), $("about3").value.trim()]
+    .filter(Boolean);
+  var content = Object.assign({}, loadedContent, {
+    phone: $("phone").value.trim(),
+    email: $("email").value.trim(),
+    about: $("about").value.trim(),
+    projects: projects.filter(function (p) { return p.title; }),
+    skills: {
+      languages: splitList($("skillsLanguages").value),
+      frontend: splitList($("skillsFrontend").value),
+      backend: splitList($("skillsBackend").value),
+      ai: splitList($("skillsAi").value)
+    },
+    buttons: buttons,
+    heroButtons: collectButtons("heroButtons", true),
+    site: {
+      github: $("github").value.trim(),
+      githubLabel: $("githubLabel").value.trim(),
+      nav: collectLabels("nav", DEFAULTS.site.nav),
+      headings: collectLabels("heading", DEFAULTS.site.headings),
+      filters: collectLabels("filter", DEFAULTS.site.filters),
+      skillHeadings: {
+        languages: $("skillHeadingLanguages").value.trim(),
+        frontend: $("skillHeadingFrontend").value.trim(),
+        backend: $("skillHeadingBackend").value.trim(),
+        ai: $("skillHeadingAi").value.trim()
+      },
+      projectsLede: $("projectsLede").value.trim(),
+      contactLede: $("contactLede").value.trim(),
+      aboutMore: aboutMore,
+      aboutFacts: collectEntries("aboutFacts", FACT_FIELDS)
+        .filter(function (f) { return f.label && f.value; })
+    },
+    education: education.filter(function (e) { return e.title; }),
+    typedPhrases: splitLines($("typedPhrases").value),
+    stats: collectEntries("stats", STAT_FIELDS).filter(function (st) { return st.value; }),
+    dissertation: {
+      eyebrow: $("dissEyebrow").value.trim(),
+      title: $("dissTitle").value.trim(),
+      body: $("dissBody").value.trim(),
+      bullets: splitLines($("dissBullets").value),
+      stats: collectEntries("dissStats", STAT_FIELDS).filter(function (st) { return st.value; })
+    },
+    resume: {
+      name: $("resumeName").value.trim(),
+      github: $("resumeGithub").value.trim(),
+      githubLabel: (loadedContent.resume && loadedContent.resume.githubLabel) ||
+        DEFAULTS.resume.githubLabel,
+      portfolio: $("resumePortfolio").value.trim(),
+      portfolioLabel: (loadedContent.resume && loadedContent.resume.portfolioLabel) ||
+        DEFAULTS.resume.portfolioLabel,
+      headings: collectLabels("resumeHeading", DEFAULTS.resume.headings),
+      projectsIntro: $("resumeProjectsIntro").value.trim(),
+      dissertationIntro: $("resumeDissIntro").value.trim(),
+      dissertationTitle: $("resumeDissTitle").value.trim(),
+      role: $("resumeRole").value.trim(),
+      profile: $("resumeProfile").value.trim(),
+      experience: collectEntries("experience", EXP_FIELDS)
+        .filter(function (x) { return x.title; }),
+      additional: splitLines($("resumeAdditional").value)
+    },
+    design: collectDesign()
+  });
+  if (profileImageData) content.profileImage = profileImageData;
+  else delete content.profileImage;
+  return content;
+}
+
+$("addProject").addEventListener("click", function () {
+  var holder = $("projects");
+  var card = projectCard(
+    { title: "", description: "", link: "", tags: [], category: "fullstack" },
+    holder.children.length);
+  holder.appendChild(card);
+  renumber();
+  card.querySelector(".p-title").focus();
+});
+
+function addEntry(holderId, name, fields, firstClass) {
+  var holder = $(holderId);
+  var card = entryCard(name, holder.children.length, fields, {}, holderId);
+  holder.appendChild(card);
+  renumberEntries(holderId, name);
+  card.querySelector("." + firstClass).focus();
+}
+$("addEducation").addEventListener("click", function () {
+  addEntry("education", "Education", EDU_FIELDS, "e-title");
+});
+$("addStat").addEventListener("click", function () {
+  addEntry("stats", "Stat", STAT_FIELDS, "s-value");
+});
+$("addExperience").addEventListener("click", function () {
+  addEntry("experience", "Experience", EXP_FIELDS, "x-title");
+});
+
+$("resetDesign").addEventListener("click", function () {
+  fillDesign(DEFAULTS.design);
+  setStatus("Design reset to defaults — Save & publish to apply.", true);
+});
+
+$("addButton").addEventListener("click", function () {
+  $("buttons").appendChild(buttonRow({ label: "", url: "" }));
+});
+$("addHeroButton").addEventListener("click", function () {
+  $("heroButtons").appendChild(buttonRow({ label: "", url: "", primary: false }, true));
+});
+$("addFact").addEventListener("click", function () {
+  addEntry("aboutFacts", "Fact", FACT_FIELDS, "f-label");
+});
+$("addDissStat").addEventListener("click", function () {
+  addEntry("dissStats", "Stat", STAT_FIELDS, "s-value");
+});
+
+function refreshProfilePreview() {
+  var preview = $("profilePreview");
+  var remove = $("profileImageRemove");
+  if (profileImageData) {
+    preview.src = profileImageData;
+    preview.style.display = "block";
+    remove.style.display = "";
+  } else {
+    preview.removeAttribute("src");
+    preview.style.display = "none";
+    remove.style.display = "none";
+  }
+}
+
+$("profileImageFile").addEventListener("change", function (e) {
+  downscaleImage(e.target.files[0], 400, 400, 0.8, function (dataUrl) {
+    profileImageData = dataUrl;
+    refreshProfilePreview();
+  });
+  e.target.value = "";
+});
+
+$("profileImageRemove").addEventListener("click", function () {
+  profileImageData = null;
+  refreshProfilePreview();
+});
+
+var passwordInput = $("password");
+passwordInput.value = sessionStorage.getItem("portfolioAdminPassword") || "";
+passwordInput.addEventListener("input", function () {
+  sessionStorage.setItem("portfolioAdminPassword", passwordInput.value);
+});
+
+$("save").addEventListener("click", function () {
+  var password = passwordInput.value;
+  if (!password) { setStatus("Enter the admin password first.", false); return; }
+  if (pendingImages > 0) { setStatus("Wait for the image to finish processing, then save.", false); return; }
+  var payload = JSON.stringify(collect());
+  if (payload.length > 2 * 1024 * 1024) {
+    setStatus("Content is too large to save (" + Math.round(payload.length / 1024) +
+      " KB, limit 2048 KB) — remove or shrink some images.", false);
+    return;
+  }
+  setStatus("Saving…", true);
+  fetch("/api/content", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-admin-password": password },
+    body: payload
+  }).then(function (res) {
+    if (res.ok) {
+      setStatus("Saved ✓ — the live site now shows the new content.", true);
+    } else if (res.status === 401) {
+      setStatus("Wrong password — check it and try again.", false);
+    } else if (res.status === 413) {
+      setStatus("Content too large — remove or shrink some images.", false);
+    } else if (res.status === 503) {
+      setStatus("Server not configured yet (database/password missing).", false);
+    } else {
+      setStatus("Save failed (HTTP " + res.status + ").", false);
+    }
+  }).catch(function () {
+    setStatus("Save failed — network error.", false);
+  });
+});
+
+// Prefill: saved content if present, otherwise the current live defaults.
+var loadedContent = {};
+buildDesignControls();
+buildLabelControls();
+fillForm(DEFAULTS);
+fetch("/api/content", { headers: { "Accept": "application/json" } })
+  .then(function (res) { return res.ok ? res.json() : null; })
+  .then(function (data) {
+    if (data && Object.keys(data).length) {
+      loadedContent = data;
+      fillForm(Object.assign({}, DEFAULTS, data));
+      setStatus("Loaded saved content.", true);
+    } else {
+      setStatus("Showing current site content — edit and save to publish.", true);
+    }
+  })
+  .catch(function () {
+    setStatus("Showing current site content — edit and save to publish.", true);
+  });
+</script>
+</body>
+</html>
