@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Linn Htet Aung — AI &amp; Full-Stack Developer</title>
 <meta name="description" content="Portfolio of Linn Htet Aung, MSc student at the University of Greenwich building AI-enhanced engineering tools and full-stack web applications.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Linn Htet Aung — AI &amp; Full-Stack Developer">
+<meta property="og:description" content="MSc student at the University of Greenwich building AI-enhanced engineering tools and full-stack web applications.">
+<meta property="og:url" content="https://linn-portfolio-lac.vercel.app">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Linn Htet Aung","jobTitle":"AI and Full-Stack Developer","url":"https://linn-portfolio-lac.vercel.app","sameAs":["https://github.com/LinnHtetAung87"],"alumniOf":{"@type":"CollegeOrUniversity","name":"University of Greenwich"},"knowsAbout":["Artificial Intelligence","Full-Stack Development","Model Context Protocol","EV Battery Modelling"]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -39,6 +47,7 @@
     <div class="container hero-inner">
       <img class="hero-photo reveal" src="profile.jpg" alt="Linn Htet Aung" width="150" height="150">
       <p class="hero-eyebrow reveal">MSc Student · University of Greenwich, London</p>
+      <p class="availability reveal" id="availability"><span class="availability-dot" aria-hidden="true"></span><span id="availabilityText">Open to software &amp; AI internships · London</span></p>
       <h1 class="hero-title reveal">Linn Htet Aung</h1>
       <p class="hero-role reveal">I build <span class="typed" id="typed"></span><span class="caret" aria-hidden="true"></span></p>
       <p class="hero-intro reveal">
@@ -111,6 +120,12 @@
         <button class="filter-btn" data-filter="fullstack">Full-Stack</button>
         <button class="filter-btn" data-filter="mcp">MCP Tools</button>
       </div>
+      <div class="project-search reveal">
+        <label class="visually-hidden" for="projectSearch">Search projects</label>
+        <input id="projectSearch" type="search" placeholder="Search projects… e.g. Laravel, battery, weather" autocomplete="off">
+        <span class="project-count" id="projectCount" role="status"></span>
+      </div>
+      <p class="project-empty" id="projectEmpty" hidden>No projects match — try a different search or filter.</p>
 
       <div class="project-grid" id="projectGrid">
 
@@ -353,7 +368,8 @@
         The fastest way to reach me is email — I reply promptly.
       </p>
       <div class="contact-actions reveal">
-        <a class="btn btn-primary" href="mailto:linnhtetaung3171997@gmail.com">linnhtetaung3171997@gmail.com</a>
+        <a class="btn btn-primary" id="contactEmail" href="mailto:linnhtetaung3171997@gmail.com">linnhtetaung3171997@gmail.com</a>
+        <button class="btn btn-ghost" id="copyEmail" type="button">Copy email</button>
         <a class="btn btn-ghost" href="tel:+447352164369">+44 7352 164369</a>
         <a class="btn btn-ghost" id="contactGithub" href="https://github.com/LinnHtetAung87" target="_blank" rel="noopener">github.com/LinnHtetAung87</a>
         <a class="btn btn-ghost" href="resume.html" target="_blank" rel="noopener">Resume</a>
@@ -369,6 +385,7 @@
   </div>
 </footer>
 
+<button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" hidden>↑</button>
 <script src="app.js"></script>
 </body>
 </html>

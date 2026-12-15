@@ -108,22 +108,75 @@
     counters.forEach(animateCount);
   }
 
-  // Project filter
+  // Project filter + search (combined; query fresh so cards rebuilt
+  // from saved admin content also filter).
   var filterBtns = document.querySelectorAll(".filter-btn");
+  var projectSearch = document.getElementById("projectSearch");
+  function applyProjectFilter() {
+    var active = document.querySelector(".filter-btn.active");
+    var filter = active ? active.getAttribute("data-filter") : "all";
+    var query = projectSearch ? projectSearch.value.trim().toLowerCase() : "";
+    var shown = 0;
+    var cards = document.querySelectorAll(".project-card");
+    cards.forEach(function (card) {
+      var tags = (card.getAttribute("data-tags") || "").split(" ");
+      var show = (filter === "all" || tags.indexOf(filter) !== -1) &&
+        (!query || card.textContent.toLowerCase().indexOf(query) !== -1);
+      card.classList.toggle("hidden", !show);
+      if (show) { card.classList.add("visible"); shown += 1; }
+    });
+    var countEl = document.getElementById("projectCount");
+    if (countEl) {
+      countEl.textContent = cards.length
+        ? shown + " of " + cards.length + " projects" : "";
+    }
+    var emptyEl = document.getElementById("projectEmpty");
+    if (emptyEl) emptyEl.hidden = shown !== 0;
+  }
   filterBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       filterBtns.forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
-      var filter = btn.getAttribute("data-filter");
-      // Query fresh so cards rebuilt from saved content also filter.
-      document.querySelectorAll(".project-card").forEach(function (card) {
-        var tags = (card.getAttribute("data-tags") || "").split(" ");
-        var show = filter === "all" || tags.indexOf(filter) !== -1;
-        card.classList.toggle("hidden", !show);
-        if (show) card.classList.add("visible");
-      });
+      applyProjectFilter();
     });
   });
+  if (projectSearch) projectSearch.addEventListener("input", applyProjectFilter);
+  applyProjectFilter();
+
+  // Copy email (uses whatever address the admin content set).
+  var copyEmailBtn = document.getElementById("copyEmail");
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener("click", function () {
+      var mail = document.querySelector('#contact a[href^="mailto:"]');
+      var address = mail ? mail.getAttribute("href").slice(7) : "";
+      if (!address) return;
+      var done = function () {
+        copyEmailBtn.textContent = "Copied ✓";
+        setTimeout(function () { copyEmailBtn.textContent = "Copy email"; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(address).then(done, function () {});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = address;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        ta.remove();
+      }
+    });
+  }
+
+  // Back to top
+  var backToTop = document.getElementById("backToTop");
+  if (backToTop) {
+    var onScroll = function () { backToTop.hidden = window.scrollY < 600; };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    backToTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    });
+  }
 
   // Footer year
   var yearEl = document.getElementById("year");
@@ -395,6 +448,16 @@
     setText("#projectsLede", site.projectsLede);
     setText("#contactLede", site.contactLede);
 
+    // Availability badge: admin text, blank hides the badge entirely.
+    if (typeof site.availability === "string") {
+      var badge = document.getElementById("availability");
+      var badgeText = document.getElementById("availabilityText");
+      if (badge && badgeText) {
+        badgeText.textContent = site.availability.trim();
+        badge.style.display = site.availability.trim() ? "" : "none";
+      }
+    }
+
     var github = safeHttpUrl(site.github);
     if (github) {
       var gh = document.getElementById("contactGithub");
@@ -512,15 +575,8 @@
         data.projects.forEach(function (project, i) {
           if (project && project.title) grid.appendChild(buildProjectCard(project, i));
         });
-        // Re-apply the currently active filter to the rebuilt cards.
-        var active = document.querySelector(".filter-btn.active");
-        var filter = active ? active.getAttribute("data-filter") : "all";
-        if (filter && filter !== "all") {
-          grid.querySelectorAll(".project-card").forEach(function (card) {
-            var tags = (card.getAttribute("data-tags") || "").split(" ");
-            card.classList.toggle("hidden", tags.indexOf(filter) === -1);
-          });
-        }
+        // Re-apply the active filter + search to the rebuilt cards.
+        applyProjectFilter();
       }
     }
 

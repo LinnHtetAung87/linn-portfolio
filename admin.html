@@ -80,6 +80,8 @@
         <input type="email" id="email" autocomplete="email">
       </div>
     </div>
+    <label for="availability">Availability badge (hero, blank hides it)</label>
+    <input type="text" id="availability" maxlength="120" placeholder="Open to software &amp; AI internships · London">
     <label for="about">About (first paragraph)</label>
     <textarea id="about"></textarea>
     <label for="about2">About (second paragraph)</label>
@@ -287,6 +289,7 @@ var DEFAULTS = {
     filters: { all: "All", ai: "AI & Data", fullstack: "Full-Stack", mcp: "MCP Tools" },
     skillHeadings: { languages: "Languages", frontend: "Front End",
                      backend: "Back End & Cloud", ai: "AI & Modelling" },
+    availability: "Open to software & AI internships · London",
     projectsLede: "My own live applications, designed, built and deployed by me independently — personal projects, separate from my university studies. Click through — they all run in your browser.",
     contactLede: "I'm looking for software engineering and AI internship opportunities in the UK. The fastest way to reach me is email — I reply promptly.",
     aboutMore: [
@@ -524,6 +527,7 @@ function mergeSite(site) {
     headings: Object.assign({}, def.headings, s.headings || {}),
     filters: Object.assign({}, def.filters, s.filters || {}),
     skillHeadings: Object.assign({}, def.skillHeadings, s.skillHeadings || {}),
+    availability: typeof s.availability === "string" ? s.availability : def.availability,
     projectsLede: s.projectsLede || def.projectsLede,
     contactLede: s.contactLede || def.contactLede,
     aboutMore: (Array.isArray(s.aboutMore) && s.aboutMore.length) ? s.aboutMore : def.aboutMore,
@@ -989,6 +993,7 @@ function fillForm(data) {
   $("about2").value = site.aboutMore[0] || "";
   $("about3").value = site.aboutMore[1] || "";
   renderEntries("aboutFacts", "Fact", FACT_FIELDS, site.aboutFacts);
+  $("availability").value = site.availability || "";
   $("github").value = site.github || "";
   $("githubLabel").value = site.githubLabel || "";
   fillLabels("nav", site.nav, DEFAULTS.site.nav);
@@ -1079,6 +1084,7 @@ function collect() {
     buttons: buttons,
     heroButtons: collectButtons("heroButtons", true),
     site: {
+      availability: $("availability").value.trim(),
       github: $("github").value.trim(),
       githubLabel: $("githubLabel").value.trim(),
       nav: collectLabels("nav", DEFAULTS.site.nav),
