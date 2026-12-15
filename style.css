@@ -299,3 +299,4 @@ strong { color: color-mix(in srgb, var(--text) 45%, #fff); }
 .project-empty{color:var(--muted);padding:1rem 0 2rem}
 .back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--surface-border);background:var(--bg-alt);color:var(--text);font-size:1.2rem;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .back-to-top:hover{border-color:var(--accent);color:var(--accent)}
+.featured-badge{display:inline-block;align-self:flex-start;margin:.1rem 0 .6rem;padding:.16rem .65rem;border-radius:999px;font-size:.78rem;font-weight:700;color:var(--on-accent);background:var(--accent)}

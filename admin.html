@@ -739,6 +739,14 @@ function projectCard(project, index) {
     cats.appendChild(lab);
   });
   card.appendChild(cats);
+  var featLab = document.createElement("label");
+  featLab.style.display = "flex"; featLab.style.alignItems = "center"; featLab.style.gap = "6px";
+  var featBox = document.createElement("input");
+  featBox.type = "checkbox"; featBox.className = "p-featured";
+  featBox.checked = project.featured === true;
+  featLab.appendChild(featBox);
+  featLab.appendChild(document.createTextNode("★ Featured · အထူးပြု (shows under the Featured filter)"));
+  card.appendChild(featLab);
   return card;
 }
 
@@ -1074,6 +1082,8 @@ function collect() {
       category: cats.join(" ")
     };
     if (card._imageState && card._imageState.data) project.image = card._imageState.data;
+    var feat = card.querySelector(".p-featured");
+    if (feat && feat.checked) project.featured = true;
     projects.push(project);
   });
   var education = collectEntries("education", EDU_FIELDS);

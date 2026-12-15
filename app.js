@@ -120,7 +120,9 @@
     var cards = document.querySelectorAll(".project-card");
     cards.forEach(function (card) {
       var tags = (card.getAttribute("data-tags") || "").split(" ");
-      var show = (filter === "all" || tags.indexOf(filter) !== -1) &&
+      var show = (filter === "all" ||
+        (filter === "featured" ? card.getAttribute("data-featured") === "1"
+          : tags.indexOf(filter) !== -1)) &&
         (!query || card.textContent.toLowerCase().indexOf(query) !== -1);
       card.classList.toggle("hidden", !show);
       if (show) { card.classList.add("visible"); shown += 1; }
@@ -211,6 +213,7 @@
     });
     card.setAttribute("data-tags", cats.join(" "));
     card.setAttribute("data-category", cats.join(" "));
+    card.setAttribute("data-featured", project.featured === true ? "1" : "0");
 
     var image = safeImageUrl(project.image);
     if (image) {
@@ -235,6 +238,12 @@
     var heading = document.createElement("h3");
     heading.textContent = project.title || "";
     body.appendChild(heading);
+    if (project.featured === true) {
+      var badge = document.createElement("span");
+      badge.className = "featured-badge";
+      badge.textContent = "★ Featured · အထူးပြု";
+      body.appendChild(badge);
+    }
 
     if (project.description) {
       var desc = document.createElement("p");

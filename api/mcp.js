@@ -28,7 +28,7 @@ const str = { type: 'string' };
 const tool = (name, description, properties, required) =>
   ({ name, description, inputSchema: { type: 'object', properties, required } });
 const WRITE = new Set(['update_about', 'add_project', 'remove_project', 'update_contact', 'update_availability',
-  'update_project', 'reorder_project']);
+  'update_project', 'reorder_project', 'set_featured_project']);
 // Admin-gated but read-only (not persisted back).
 const GATED = new Set([...WRITE, 'get_content_health']);
 const TOOLS = [
@@ -54,6 +54,10 @@ const TOOLS = [
   tool('reorder_project', 'Move a project by exact title (admin): position is 1-based target, or direction up/down.',
     { title: str, position: { type: 'integer' },
       direction: { type: 'string', enum: ['up', 'down'] } }, ['title']),
+  tool('get_featured_projects', 'Featured (starred) projects only, in display order.'),
+  tool('set_featured_project', 'Star/unstar a project as featured by exact title (admin).',
+    { title: str, featured: { type: 'boolean' } }, ['title', 'featured']),
+  tool('get_tag_cloud', 'Tag and category usage counts across saved projects, most used first.'),
   tool('get_content_health', 'Content audit (admin): project count, missing image/link/tags/short descriptions, duplicate titles, category counts, empty sections, health score.',
     {}, []),
 ]);
@@ -70,7 +74,7 @@ function callTool(c, name, a) {
   switch (name) {
     case 'get_projects': return { projects: arr(c.projects).map((p) => ({
       title: p.title, description: p.description, link: p.link,
-      tags: p.tags, category: p.category, hasImage: !!p.image })) };
+      tags: p.tags, category: p.category, featured: p.featured === true, hasImage: !!p.image })) };
     case 'get_education': return { education: arr(c.education) };
     case 'get_skills': return { skills: c.skills || {} };
     case 'get_contact': return { phone: c.phone || null, email: c.email || null, buttons: arr(c.buttons) };
@@ -86,7 +90,27 @@ function callTool(c, name, a) {
         .join(' ').toLowerCase().includes(q));
       return { query: q, count: hits.length, projects: hits.map((p) => ({
         title: p.title, description: p.description, link: p.link,
-        tags: p.tags, category: p.category })) };
+        tags: p.tags, category: p.category, featured: p.featured === true })) };
+    }
+    case 'get_featured_projects': {
+      const featured = arr(c.projects).filter((p) => p && p.featured === true);
+      return { count: featured.length, projects: featured.map((p) => ({
+        title: p.title, description: p.description, link: p.link,
+        tags: p.tags, category: p.category, featured: true })) };
+    }
+    case 'get_tag_cloud': {
+      const tags = {}; const categories = {};
+      arr(c.projects).forEach((p) => {
+        (Array.isArray(p && p.tags) ? p.tags : []).forEach((t) => {
+          const k = String(t).trim(); if (k) tags[k] = (tags[k] || 0) + 1;
+        });
+        String((p && p.category) || '').split(/\s+/).filter(Boolean)
+          .forEach((cat) => { categories[cat] = (categories[cat] || 0) + 1; });
+      });
+      const sorted = (o) => Object.entries(o)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+      return { projects: arr(c.projects).length, tags: sorted(tags), categories: sorted(categories) };
     }
     case 'get_content_health': {
       const projects = arr(c.projects);
@@ -154,6 +178,15 @@ function writeTool(c, name, a) { // mutates c, validating first
     return { ok: true, phone: c.phone || null, email: c.email || null };
   }
   if (!Array.isArray(c.projects) || !c.projects.length) bad('no saved projects; save via /admin.html first');
+  if (name === 'set_featured_project') {
+    const title = clean(a.title, 200, 'title');
+    if (typeof a.featured !== 'boolean') bad('featured must be true or false');
+    const idx = c.projects.findIndex((x) => sameTitle(x, title));
+    if (idx < 0) bad('project not found: ' + title);
+    c.projects[idx] = Object.assign({}, c.projects[idx], { featured: a.featured });
+    return { ok: true, title: c.projects[idx].title, featured: a.featured,
+      featuredCount: c.projects.filter((x) => x && x.featured === true).length };
+  }
   if (name === 'remove_project') {
     const title = clean(a.title, 200, 'title');
     const kept = c.projects.filter((p) => !sameTitle(p, title));
