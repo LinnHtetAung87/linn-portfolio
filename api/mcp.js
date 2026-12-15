@@ -28,7 +28,7 @@ const str = { type: 'string' };
 const tool = (name, description, properties, required) =>
   ({ name, description, inputSchema: { type: 'object', properties, required } });
 const WRITE = new Set(['update_about', 'add_project', 'remove_project', 'update_contact', 'update_availability',
-  'update_project', 'reorder_project', 'set_featured_project']);
+  'update_project', 'reorder_project', 'set_featured_project', 'update_typed_phrases']);
 // Admin-gated but read-only (not persisted back).
 const GATED = new Set([...WRITE, 'get_content_health']);
 const TOOLS = [
@@ -60,6 +60,10 @@ const TOOLS = [
   tool('get_tag_cloud', 'Tag and category usage counts across saved projects, most used first.'),
   tool('get_content_health', 'Content audit (admin): project count, missing image/link/tags/short descriptions, duplicate titles, category counts, empty sections, health score.',
     {}, []),
+  tool('get_timeline', 'Chronological timeline merging education and resume experience entries (title, organisation, period text, kind), newest period first where a year is present.'),
+  tool('get_resume_text', 'Plain-text resume built from saved content: role, profile, contact, experience, education, skills and featured projects. Ready to paste into an application form.'),
+  tool('update_typed_phrases', 'Replace hero typed phrases (admin): phrases array or comma/newline string, 1-10 phrases, each max 80 chars.',
+    { phrases: { type: ['array', 'string'], items: str } }, ['phrases']),
 ]);
 async function readBody(req) {
   if (req.body !== undefined && req.body !== null && req.body !== '') {
@@ -111,6 +115,60 @@ function callTool(c, name, a) {
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
       return { projects: arr(c.projects).length, tags: sorted(tags), categories: sorted(categories) };
+    }
+
+    case 'get_timeline': {
+      const yearOf = (s) => { const m = String(s || '').match(/(19|20)\d{2}/g);
+        return m ? Math.max(...m.map(Number)) : 0; };
+      const edu = arr(c.education).map((e) => ({ kind: 'education',
+        title: (e && (e.title || e.degree || e.name)) || null,
+        organisation: (e && (e.school || e.institution || e.organisation || e.organization)) || null,
+        period: (e && (e.period || e.years || e.date || e.year)) || null,
+        detail: (e && (e.detail || e.description || e.note)) || null }));
+      const exp = arr(c.resume && c.resume.experience).map((e) => {
+        if (typeof e === 'string') return { kind: 'experience', title: e,
+          organisation: null, period: null, detail: null };
+        return { kind: 'experience',
+          title: (e && (e.title || e.role || e.name)) || null,
+          organisation: (e && (e.company || e.organisation || e.organization || e.school)) || null,
+          period: (e && (e.period || e.years || e.date || e.year)) || null,
+          detail: (e && (e.detail || e.description || e.note)) || null };
+      });
+      const timeline = [...edu, ...exp]
+        .sort((a, b) => yearOf(b.period || b.title) - yearOf(a.period || a.title));
+      return { count: timeline.length, timeline };
+    }
+    case 'get_resume_text': {
+      const r = c.resume || {};
+      const lines = [];
+      lines.push('Linn Htet Aung' + (r.role ? ' — ' + r.role : ''));
+      const contact = [c.email, c.phone].filter(Boolean).join(' · ');
+      if (contact) lines.push(contact);
+      if (c.site && c.site.availability) lines.push(c.site.availability);
+      if (r.profile) lines.push('', 'PROFILE', String(r.profile));
+      const exp = arr(r.experience);
+      if (exp.length) { lines.push('', 'EXPERIENCE');
+        exp.forEach((e) => lines.push('- ' + (typeof e === 'string' ? e :
+          [e.title || e.role, e.company || e.organisation, e.period]
+            .filter(Boolean).join(' · ')))); }
+      const edu = arr(c.education);
+      if (edu.length) { lines.push('', 'EDUCATION');
+        edu.forEach((e) => lines.push('- ' + (typeof e === 'string' ? e :
+          [e.title || e.degree, e.school || e.institution, e.period]
+            .filter(Boolean).join(' · ')))); }
+      const skills = c.skills && typeof c.skills === 'object' ? c.skills : {};
+      const skillLines = Object.entries(skills)
+        .filter(([, v]) => Array.isArray(v) && v.length)
+        .map(([k, v]) => k + ': ' + v.join(', '));
+      if (skillLines.length) lines.push('', 'SKILLS', ...skillLines);
+      const featured = arr(c.projects).filter((x) => x && x.featured === true);
+      const shown = (featured.length ? featured : arr(c.projects)).slice(0, 8);
+      if (shown.length) { lines.push('', featured.length ? 'FEATURED PROJECTS' : 'PROJECTS');
+        shown.forEach((x) => lines.push('- ' + x.title +
+          (x.link ? ' — ' + x.link : '') +
+          (x.description ? ': ' + x.description : ''))); }
+      const text = lines.join('\n');
+      return { text, chars: text.length, lines: lines.length };
     }
     case 'get_content_health': {
       const projects = arr(c.projects);
@@ -176,6 +234,18 @@ function writeTool(c, name, a) { // mutates c, validating first
     if (phone !== undefined) c.phone = phone;
     if (email !== undefined) c.email = email;
     return { ok: true, phone: c.phone || null, email: c.email || null };
+  }
+  if (name === 'update_typed_phrases') {
+    let phrases;
+    if (Array.isArray(a.phrases)) phrases = a.phrases;
+    else if (typeof a.phrases === 'string') phrases = a.phrases.split(/[,\n]/);
+    else bad('phrases must be array or comma/newline string');
+    phrases = phrases.map((x) => (typeof x === 'string' ? x.trim() : ''))
+      .filter(Boolean).slice(0, 10);
+    if (!phrases.length) bad('supply at least one phrase');
+    if (phrases.some((x) => x.length > 80)) bad('each phrase max 80 chars');
+    c.typedPhrases = phrases;
+    return { ok: true, typedPhrases: phrases };
   }
   if (!Array.isArray(c.projects) || !c.projects.length) bad('no saved projects; save via /admin.html first');
   if (name === 'set_featured_project') {
@@ -312,3 +382,6 @@ module.exports = async function handler(req, res) {
     return send(res, err(id, -32000, 'server error'));
   }
 };
+module.exports.TOOLS = TOOLS;
+module.exports.callTool = callTool;
+module.exports.writeTool = writeTool;

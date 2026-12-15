@@ -706,3 +706,57 @@
       .catch(function () {});
   }
 })();
+
+// Copy plain-text resume: builds the same text as the get_resume_text MCP tool
+// from the public content API, then copies it (download fallback).
+(function () {
+  var btn = document.getElementById("copyResumeBtn");
+  if (!btn || !("fetch" in window)) return;
+  btn.addEventListener("click", function () {
+    var original = btn.textContent;
+    fetch("/api/content", { headers: { "Accept": "application/json" } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (c) {
+        if (!c) throw new Error("no content");
+        var r = c.resume || {};
+        var lines = ["Linn Htet Aung" + (r.role ? " — " + r.role : "")];
+        var contact = [c.email, c.phone].filter(Boolean).join(" · ");
+        if (contact) lines.push(contact);
+        if (r.profile) lines.push("", "PROFILE", String(r.profile));
+        function section(title, items, fmt) {
+          if (Array.isArray(items) && items.length) {
+            lines.push("", title);
+            items.forEach(function (e) { lines.push("- " + fmt(e)); });
+          }
+        }
+        section("EXPERIENCE", r.experience, function (e) {
+          return typeof e === "string" ? e :
+            [e.title || e.role, e.company || e.organisation, e.period].filter(Boolean).join(" · ");
+        });
+        section("EDUCATION", c.education, function (e) {
+          return typeof e === "string" ? e :
+            [e.title || e.degree, e.school || e.institution, e.period].filter(Boolean).join(" · ");
+        });
+        var skills = c.skills && typeof c.skills === "object" ? c.skills : {};
+        var skillLines = Object.keys(skills).filter(function (k) {
+          return Array.isArray(skills[k]) && skills[k].length;
+        }).map(function (k) { return k + ": " + skills[k].join(", "); });
+        if (skillLines.length) lines.push.apply(lines, ["", "SKILLS"].concat(skillLines));
+        var text = lines.join("\n");
+        function done(msg) { btn.textContent = msg;
+          setTimeout(function () { btn.textContent = original; }, 2500); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done("Copied ✓"); },
+            function () { done("Copy failed"); });
+        } else {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+          a.download = "linn-htet-aung-resume.txt"; a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+          done("Downloaded ✓");
+        }
+      })
+      .catch(function () { btn.textContent = "Unavailable";
+        setTimeout(function () { btn.textContent = original; }, 2500); });
+  });
+})();
