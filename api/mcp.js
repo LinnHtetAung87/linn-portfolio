@@ -27,7 +27,10 @@ function pwOk(req) {
 const str = { type: 'string' };
 const tool = (name, description, properties, required) =>
   ({ name, description, inputSchema: { type: 'object', properties, required } });
-const WRITE = new Set(['update_about', 'add_project', 'remove_project', 'update_contact', 'update_availability']);
+const WRITE = new Set(['update_about', 'add_project', 'remove_project', 'update_contact', 'update_availability',
+  'update_project', 'reorder_project']);
+// Admin-gated but read-only (not persisted back).
+const GATED = new Set([...WRITE, 'get_content_health']);
 const TOOLS = [
   ['get_projects', 'Projects.'], ['get_education', 'Education.'],
   ['get_skills', 'Skills.'], ['get_contact', 'Public phone/email/buttons.'],
@@ -45,6 +48,14 @@ const TOOLS = [
     { query: str }, ['query']),
   tool('update_availability', 'Set hero availability badge text (admin); empty string hides it.',
     { availability: str }, ['availability']),
+  tool('update_project', 'Update fields of a project by exact title (admin); only supplied fields change. newTitle renames.',
+    { title: str, newTitle: str, description: str, link: str,
+      tags: { type: ['array', 'string'], items: str }, category: str }, ['title']),
+  tool('reorder_project', 'Move a project by exact title (admin): position is 1-based target, or direction up/down.',
+    { title: str, position: { type: 'integer' },
+      direction: { type: 'string', enum: ['up', 'down'] } }, ['title']),
+  tool('get_content_health', 'Content audit (admin): project count, missing image/link/tags/short descriptions, duplicate titles, category counts, empty sections, health score.',
+    {}, []),
 ]);
 async function readBody(req) {
   if (req.body !== undefined && req.body !== null && req.body !== '') {
@@ -76,6 +87,40 @@ function callTool(c, name, a) {
       return { query: q, count: hits.length, projects: hits.map((p) => ({
         title: p.title, description: p.description, link: p.link,
         tags: p.tags, category: p.category })) };
+    }
+    case 'get_content_health': {
+      const projects = arr(c.projects);
+      const issues = [];
+      const seen = new Set(); const dupes = [];
+      const byCategory = {};
+      projects.forEach((proj) => {
+        const title = (proj && proj.title) || '(untitled)';
+        const key = String(title).trim().toLowerCase();
+        if (seen.has(key)) dupes.push(title); seen.add(key);
+        if (!proj || !proj.link) issues.push(title + ': missing link');
+        if (!proj || !proj.image) issues.push(title + ': no image');
+        if (!proj || !proj.description || String(proj.description).length < 40) {
+          issues.push(title + ': description under 40 chars');
+        }
+        if (!proj || !Array.isArray(proj.tags) || !proj.tags.length) {
+          issues.push(title + ': no tags');
+        }
+        String((proj && proj.category) || '').split(/\s+/).filter(Boolean)
+          .forEach((cat) => { byCategory[cat] = (byCategory[cat] || 0) + 1; });
+        if (!proj || !proj.category) issues.push(title + ': no category');
+      });
+      if (!c.phone) issues.push('missing phone');
+      if (!c.email) issues.push('missing email');
+      if (!c.about) issues.push('missing about');
+      if (!arr(c.education).length) issues.push('no education entries');
+      const skills = c.skills && typeof c.skills === 'object' ? c.skills : {};
+      if (!Object.values(skills).some((v) => Array.isArray(v) && v.length)) {
+        issues.push('no skills listed');
+      }
+      const checks = projects.length * 5 + 5;
+      return { projects: projects.length, byCategory, duplicateTitles: dupes,
+        issues, issueCount: issues.length,
+        healthScore: checks ? Math.max(0, Math.round((1 - issues.length / checks) * 100)) : 0 };
     }
   }
 }
@@ -119,6 +164,62 @@ function writeTool(c, name, a) { // mutates c, validating first
     if (!kept.length) out.warning = 'list empty; site shows static defaults';
     return out;
   }
+  if (name === 'update_project' || name === 'reorder_project') {
+    const title = clean(a.title, 200, 'title');
+    const idx = c.projects.findIndex((x) => sameTitle(x, title));
+    if (idx < 0) bad('project not found: ' + title);
+    if (name === 'reorder_project') {
+      let target;
+      if (a.position !== undefined) {
+        if (!Number.isInteger(a.position) || a.position < 1 ||
+            a.position > c.projects.length) {
+          bad('position must be 1-' + c.projects.length);
+        }
+        target = a.position - 1;
+      } else if (a.direction === 'up' || a.direction === 'down') {
+        target = idx + (a.direction === 'up' ? -1 : 1);
+        if (target < 0 || target >= c.projects.length) {
+          return { ok: true, moved: false, title, position: idx + 1,
+            projects: c.projects.length };
+        }
+      } else bad('supply position or direction');
+      const [moved] = c.projects.splice(idx, 1);
+      c.projects.splice(target, 0, moved);
+      return { ok: true, moved: true, title: moved.title,
+        from: idx + 1, position: target + 1, projects: c.projects.length,
+        order: c.projects.map((x) => x.title) };
+    }
+    const fields = ['newTitle', 'description', 'link', 'tags', 'category']
+      .filter((k) => a[k] !== undefined);
+    if (!fields.length) bad('supply at least one field to update');
+    const next = Object.assign({}, c.projects[idx]);
+    if (a.newTitle !== undefined) {
+      next.title = clean(a.newTitle, 200, 'newTitle');
+      if (c.projects.some((x, i) => i !== idx && sameTitle(x, next.title))) {
+        bad('title exists: ' + next.title);
+      }
+    }
+    if (a.description !== undefined) next.description = clean(a.description, 2000, 'description');
+    if (a.link !== undefined) {
+      next.link = clean(a.link, 2000, 'link');
+      let url; try { url = new URL(next.link); } catch (_) { bad('link must be http(s) URL'); }
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') bad('link must be http(s) URL');
+    }
+    if (a.category !== undefined) next.category = clean(a.category, 100, 'category');
+    if (a.tags !== undefined) {
+      let tags;
+      if (Array.isArray(a.tags)) tags = a.tags;
+      else if (typeof a.tags === 'string') tags = a.tags.split(',');
+      else bad('tags must be array or comma-string');
+      next.tags = tags.map((t) => (typeof t === 'string' ? t.trim() : ''))
+        .filter(Boolean).slice(0, 20);
+      if (next.tags.some((t) => t.length > 50)) bad('each tag max 50 chars');
+    }
+    c.projects[idx] = next;
+    return { ok: true, project: { title: next.title, description: next.description,
+      link: next.link, tags: next.tags, category: next.category,
+      hasImage: !!next.image }, projects: c.projects.length };
+  }
   const p = { title: clean(a.title, 200, 'title'),
     description: clean(a.description, 2000, 'description'),
     link: clean(a.link, 2000, 'link'), tags: [],
@@ -146,7 +247,7 @@ module.exports = async function handler(req, res) {
     const params = body.params || {}, name = params.name;
     const args = params.arguments && typeof params.arguments === 'object' ? params.arguments : {};
     if (!TOOLS.some((t) => t.name === name)) return send(res, err(id, -32601, 'Unknown tool: ' + name));
-    if (WRITE.has(name)) {
+    if (GATED.has(name)) {
       if (!process.env.ADMIN_PASSWORD) return send(res, err(id, -32000, 'not configured'));
       const retryAfter = rateLimit.retryAfterSeconds(req);
       if (retryAfter > 0) {

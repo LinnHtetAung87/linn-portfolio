@@ -264,6 +264,16 @@
     <p class="hint">Design changes apply when you Save &amp; publish. Reset only clears the fields above — save afterwards to publish the reset.</p>
   </section>
 
+  <section>
+    <h2>Content health &amp; backup</h2>
+    <p class="hint">Checks the content currently in this form (including unsaved edits): missing project images, links, tags, short descriptions, duplicate titles and empty sections. Backup downloads the full content as JSON so you can keep a copy before big edits.</p>
+    <p>
+      <button type="button" id="healthBtn">Run content health check</button>
+      <button type="button" id="backupBtn">Download content backup (JSON)</button>
+    </p>
+    <div id="healthOut" role="status"></div>
+  </section>
+
   <div class="actions">
     <button type="button" class="btn-primary" id="save">Save &amp; publish</button>
     <span id="status" role="status"></span>
@@ -1245,6 +1255,61 @@ $("save").addEventListener("click", function () {
   }).catch(function () {
     setStatus("Save failed — network error.", false);
   });
+});
+
+// Content health check + JSON backup of the form content.
+$("healthBtn").addEventListener("click", function () {
+  var c = collect();
+  var issues = [];
+  var seen = {};
+  (c.projects || []).forEach(function (proj) {
+    var title = proj.title || "(untitled)";
+    var key = title.trim().toLowerCase();
+    if (seen[key]) issues.push(title + ": duplicate title");
+    seen[key] = true;
+    if (!proj.link) issues.push(title + ": missing link");
+    if (!proj.image) issues.push(title + ": no image");
+    if (!proj.description || proj.description.length < 40) {
+      issues.push(title + ": description under 40 chars");
+    }
+    if (!proj.tags || !proj.tags.length) issues.push(title + ": no tags");
+    if (!proj.category) issues.push(title + ": no category");
+  });
+  if (!c.phone) issues.push("Missing phone");
+  if (!c.email) issues.push("Missing email");
+  if (!c.about) issues.push("Missing about text");
+  if (!c.education || !c.education.length) issues.push("No education entries");
+  var out = $("healthOut");
+  out.textContent = "";
+  var summary = document.createElement("p");
+  var checks = (c.projects || []).length * 5 + 4;
+  var score = checks ? Math.max(0, Math.round((1 - issues.length / checks) * 100)) : 0;
+  summary.textContent = (c.projects || []).length + " projects · health score " +
+    score + "% · " + issues.length + " issue" + (issues.length === 1 ? "" : "s") +
+    (issues.length ? ":" : " — all good 🎉");
+  out.appendChild(summary);
+  if (issues.length) {
+    var list = document.createElement("ul");
+    issues.forEach(function (issue) {
+      var li = document.createElement("li");
+      li.textContent = issue;
+      list.appendChild(li);
+    });
+    out.appendChild(list);
+  }
+});
+$("backupBtn").addEventListener("click", function () {
+  var blob = new Blob([JSON.stringify(collect(), null, 2)],
+    { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "portfolio-content-backup.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  setStatus("Backup downloaded (form content, including unsaved edits).", true);
 });
 
 // Prefill: saved content if present, otherwise the current live defaults.
