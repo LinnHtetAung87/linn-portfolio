@@ -76,53 +76,6 @@ async function readBody(req) {
   }
 }
 
-// One-time migration (2026-12-20): add Next.js AI Chatbot as the 22nd
-// project and update counts 21/495 -> 22/503 in the saved content, so the
-// admin-editable DB matches the static fallback. Idempotent: it only runs
-// while the chatbot project is absent; admin edits afterwards are kept.
-// This block is removed in a follow-up deploy once it has run.
-async function migrateChatbot(db, data) {
-  if (!data || typeof data !== "object" || !Array.isArray(data.projects)) return data;
-  if (data.projects.some((p) => p && p.title === "Next.js AI Chatbot")) return data;
-  data.projects.push({
-    title: "Next.js AI Chatbot",
-    description:
-      "AI chatbot with email/password accounts, persistent chat history in Postgres, file uploads and document blocks — replies from free OpenRouter models with a free Google Gemini fallback (free tiers have daily limits). MCP server (8 tools).",
-    link: "https://nextjs-ai-chatbot-eight-psi-46.vercel.app",
-    tags: ["Next.js", "TypeScript", "NextAuth", "Postgres", "MCP"],
-    category: "ai fullstack mcp",
-  });
-  if (Array.isArray(data.stats)) {
-    data.stats = data.stats.map((s) => {
-      if (s && s.label === "live apps deployed") return { ...s, value: "22" };
-      if (s && s.label === "MCP tools shipped") return { ...s, value: "503" };
-      return s;
-    });
-  }
-  if (data.site && Array.isArray(data.site.aboutMore)) {
-    data.site.aboutMore = data.site.aboutMore.map((t) =>
-      typeof t === "string" ? t.replace("Twenty-one of my personal apps", "Twenty-two of my personal apps") : t
-    );
-  }
-  data.projects = data.projects.map((p) =>
-    p && p.title === "AI Dashboard"
-      ? { ...p, description: "One dashboard over all 22 of my projects' MCP servers — 503 tools, live health checks and a JSON error log." }
-      : p
-  );
-  if (data.resume && typeof data.resume.profile === "string") {
-    data.resume.profile = data.resume.profile.replace(
-      "21 live personal projects",
-      "22 live personal projects (503 MCP tools across them)"
-    );
-  }
-  await db.query(
-    "INSERT INTO portfolio_content (id, data, updated_at) VALUES (1, $1::jsonb, now()) " +
-      "ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()",
-    [JSON.stringify(data)]
-  );
-  return data;
-}
-
 module.exports = async function handler(req, res) {
   const db = getPool();
   if (!db) return sendJson(res, 503, { error: "not configured" });
@@ -133,8 +86,7 @@ module.exports = async function handler(req, res) {
       const result = await db.query(
         "SELECT data FROM portfolio_content WHERE id = 1"
       );
-      let data = result.rows.length ? result.rows[0].data : {};
-      data = await migrateChatbot(db, data);
+      const data = result.rows.length ? result.rows[0].data : {};
       return sendJson(res, 200, data && typeof data === "object" ? data : {});
     }
 
