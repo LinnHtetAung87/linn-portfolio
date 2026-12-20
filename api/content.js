@@ -76,6 +76,58 @@ async function readBody(req) {
   }
 }
 
+
+// One-time idempotent migration (2026-12-20): add Linn Go Weather as
+// project 23 and update counts 22/503 -> 23/511 in saved DB content,
+// which overrides the static fallback. Safe to run repeatedly; remove
+// in a follow-up deploy once it has run.
+async function migrateGoWeather(db, data) {
+  try {
+    if (!data || typeof data !== "object" || !Array.isArray(data.projects)) return data;
+    const has = data.projects.some((x) => x && x.title === "Linn Go Weather");
+    const stale = JSON.stringify(data).includes("503") || JSON.stringify(data).includes("Twenty-two");
+    if (has && !stale) return data;
+    const next = JSON.parse(JSON.stringify(data));
+    if (!has) {
+      next.projects.push({
+        title: "Linn Go Weather",
+        link: "https://linn-go-weather.vercel.app",
+        tags: ["Go", "Open-Meteo", "MCP"],
+        category: "fullstack mcp",
+        description: "Weather application built in Go (standard library only): live current conditions, hourly chart, 7-day forecast, city search, favourites, \u00b0C/\u00b0F and English/Burmese labels \u2014 live Open-Meteo data. MCP server (8 tools).",
+      });
+    }
+    const fix = (v) => {
+      if (typeof v === "string") {
+        return v
+          .replace(/Twenty-two/g, "Twenty-three")
+          .replace(/22 live personal projects \(503 MCP tools/g, "23 live personal projects (511 MCP tools")
+          .replace(/all 22 of my projects' MCP servers \u2014 503 tools/g, "all 23 of my projects' MCP servers \u2014 511 tools");
+      }
+      if (Array.isArray(v)) return v.map(fix);
+      if (v && typeof v === "object") {
+        for (const k of Object.keys(v)) v[k] = fix(v[k]);
+      }
+      return v;
+    };
+    fix(next);
+    if (Array.isArray(next.stats)) {
+      for (const st of next.stats) {
+        if (st && st.label === "live apps deployed") st.value = "23";
+        if (st && st.label === "MCP tools shipped") st.value = "511";
+      }
+    }
+    await db.query(
+      "INSERT INTO portfolio_content (id, data, updated_at) VALUES (1, $1::jsonb, now()) " +
+        "ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()",
+      [JSON.stringify(next)]
+    );
+    return next;
+  } catch {
+    return data;
+  }
+}
+
 module.exports = async function handler(req, res) {
   const db = getPool();
   if (!db) return sendJson(res, 503, { error: "not configured" });
@@ -86,7 +138,8 @@ module.exports = async function handler(req, res) {
       const result = await db.query(
         "SELECT data FROM portfolio_content WHERE id = 1"
       );
-      const data = result.rows.length ? result.rows[0].data : {};
+      const raw = result.rows.length ? result.rows[0].data : {};
+      const data = await migrateGoWeather(db, raw);
       return sendJson(res, 200, data && typeof data === "object" ? data : {});
     }
 
