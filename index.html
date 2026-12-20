@@ -65,9 +65,9 @@
         <a class="btn btn-ghost" href="#contact">Contact</a>
       </div>
       <ul class="hero-stats reveal">
-        <li><strong data-count="13">0</strong><span>live apps deployed</span></li>
-        <li><strong data-count="38">0</strong><span>MCP tools shipped</span></li>
-        <li><strong data-count="102647" data-format="comma">0</strong><span>HPPC samples analysed</span></li>
+        <li><strong data-count="21">21</strong><span>live apps deployed</span></li>
+        <li><strong data-count="495">495</strong><span>MCP tools shipped</span></li>
+        <li><strong data-count="102647" data-format="comma">102,647</strong><span>HPPC samples analysed</span></li>
       </ul>
     </div>
     <a class="scroll-hint" href="#about" aria-label="Scroll to about section">
@@ -91,7 +91,7 @@
             Separately from my university work, I build and deploy my own full-stack applications end to end: React and TypeScript
             front ends, Node/Express and FastAPI back ends, MongoDB Atlas persistence, and
             <strong>Model Context Protocol (MCP)</strong> servers that expose each app's capabilities as
-            tools for AI assistants. Thirteen of my personal apps are live today on Vercel and Render.
+            tools for AI assistants. Twenty-one of my personal apps are live today on Vercel and Render.
           </p>
           <p>
             I'm currently looking for <strong>software engineering and AI internships</strong> in the UK
@@ -130,58 +130,49 @@
 
       <div class="project-grid" id="projectGrid">
 
-        <article class="project-card reveal" data-tags="ai fullstack mcp">
+        <article class="project-card reveal" data-tags="fullstack mcp">
           <div class="project-banner banner-ev" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10v4M11 8l-2.5 4H12l-2.5 4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>NASA Space Explorer</h3>
+            <p>Live space data in one place: Astronomy Picture of the Day, ISS tracking with pass predictions, near-Earth asteroids, launch countdowns, EPIC Earth imagery and people in space. Installable PWA with MongoDB caching and an 18-tool MCP server.</p>
+            <ul class="tags"><li>Node/Express</li><li>NASA APIs</li><li>PWA</li><li>MCP · 18 tools</li></ul>
+            <a class="project-link" href="https://nasa-space-explorer-zeta.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="ai fullstack mcp">
+          <div class="project-banner banner-nasa" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>EV Battery Studio</h3>
-            <p>A battery-modelling studio built around my dissertation: HPPC parameter identification,
-               drive-cycle simulation on real WLTP/US06/FTP-75 traces, EIS simulation and fitting,
-               a physics-informed neural network (PINN) lab, pack building, state-of-health and
-               second-life grading — with login, experiment sharing and a 21-tool MCP server.</p>
-            <ul class="tags"><li>FastAPI</li><li>TypeScript</li><li>MongoDB</li><li>MCP · 21 tools</li></ul>
+            <p>A battery-modelling studio built around my dissertation: HPPC parameter identification, drive-cycle simulation on real WLTP/US06/FTP-75 traces, EIS simulation and fitting, a physics-informed neural network (PINN) lab, pack building, state-of-health and second-life grading — with login, experiment sharing and a 31-tool MCP server.</p>
+            <ul class="tags"><li>FastAPI</li><li>TypeScript</li><li>MongoDB</li><li>MCP · 31 tools</li></ul>
             <a class="project-link" href="https://ev-studio-modern.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
         <article class="project-card reveal" data-tags="fullstack mcp">
-          <div class="project-banner banner-nasa" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-18 12 12)"/><circle cx="19.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-          </div>
-          <div class="project-body">
-            <h3>NASA Space Explorer</h3>
-            <p>Live space data in one place: Astronomy Picture of the Day, ISS tracking with pass
-               predictions, near-Earth asteroids, launch countdowns, EPIC Earth imagery and people
-               in space. Installable PWA with MongoDB caching and an 8-tool MCP server.</p>
-            <ul class="tags"><li>Node/Express</li><li>NASA APIs</li><li>PWA</li><li>MCP · 8 tools</li></ul>
-            <a class="project-link" href="https://nasa-space-explorer-zeta.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-
-        <article class="project-card reveal" data-tags="fullstack mcp">
           <div class="project-banner banner-weather" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/><path d="M8 21l.8-2M12.5 21l.8-2M17 21l.8-2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>Weather Live</h3>
-            <p>Forecasts, live rain radar, air quality and pollen counts, favourite cities and
-               next-hour rain alerts — with an English/Burmese interface, MongoDB persistence
-               and a 6-tool MCP server.</p>
-            <ul class="tags"><li>JavaScript</li><li>Open-Meteo</li><li>Radar</li><li>MCP · 6 tools</li></ul>
+            <p>Forecasts, live rain radar, air quality and pollen counts, favourite cities and next-hour rain alerts — with an English/Burmese interface, MongoDB persistence and a 16-tool MCP server.</p>
+            <ul class="tags"><li>JavaScript</li><li>Open-Meteo</li><li>Radar</li><li>MCP · 16 tools</li></ul>
             <a class="project-link" href="https://weather-app-delta-seven-18.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
         <article class="project-card reveal" data-tags="fullstack mcp">
           <div class="project-banner banner-amazon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8l9-4.5L21 8v8l-9 4.5L3 16z"/><path d="M3 8l9 4.5L21 8M12 12.5V20.5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>Amazon SP-API Dashboard</h3>
-            <p>Full-stack integration with Amazon's Selling Partner API: Login with Amazon OAuth,
-               order retrieval and history snapshots in MongoDB, and read-only MCP tools.
-               Currently running against Amazon's sandbox environment.</p>
+            <p>Full-stack integration with Amazon&#x27;s Selling Partner API: Login with Amazon OAuth, order retrieval and history snapshots in MongoDB, and read-only MCP tools. Currently running against Amazon&#x27;s sandbox environment. MCP server (16 tools).</p>
             <ul class="tags"><li>React</li><li>Express</li><li>OAuth</li><li>Sandbox</li></ul>
             <a class="project-link" href="https://amazon-sp-api-fullstack.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
@@ -189,64 +180,59 @@
 
         <article class="project-card reveal" data-tags="fullstack">
           <div class="project-banner banner-store" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8h15l-1.5 9h-12z"/><path d="M6 8L5 3H2"/><circle cx="9" cy="20.5" r="1.4"/><circle cx="17.5" cy="20.5" r="1.4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>Linn Tech Store</h3>
-            <p>A luxury e-commerce storefront with cart, checkout and customer accounts, controlled
-               from a role-based admin panel (Admin / Manager / Staff permission matrix) with
-               live design management and promo banners.</p>
+            <p>A luxury e-commerce storefront with cart, checkout and customer accounts, controlled from a role-based admin panel (Admin / Manager / Staff permission matrix) with live design management and promo banners. MCP server (8 tools).</p>
             <ul class="tags"><li>React</li><li>Bootstrap</li><li>RBAC</li><li>localStorage</li></ul>
             <a class="project-link" href="https://react-admin-dashboard-linn-htet-aungs-projects-f8ae575e.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
         <article class="project-card reveal" data-tags="fullstack">
-          <div class="project-banner banner-nasa" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+          <div class="project-banner banner-ev" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>Realtime Chat App</h3>
-            <p>A full-stack realtime chat application deployed on Render, with live messaging
-               between connected users.</p>
+            <p>A full-stack realtime chat application deployed on Render, with live messaging between connected users. MCP server (7 tools).</p>
             <ul class="tags"><li>Node.js</li><li>Realtime</li><li>Render</li></ul>
             <a class="project-link" href="https://fullstack-chat-app-2s5r.onrender.com" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
         <article class="project-card reveal" data-tags="ai fullstack">
-          <div class="project-banner banner-ev" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+          <div class="project-banner banner-nasa" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>ChatGPT Laravel</h3>
-            <p>An AI chat web app built with Laravel and Docker, letting visitors chat with
-               ChatGPT from the browser.</p>
+            <p>An AI chat web app built with Laravel and Docker, letting visitors chat with ChatGPT from the browser. MCP server (5 tools).</p>
             <ul class="tags"><li>Laravel</li><li>Docker</li><li>OpenAI</li><li>Render</li></ul>
             <a class="project-link" href="https://chat-gpt-laravel.onrender.com" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
         <article class="project-card reveal" data-tags="ai fullstack">
-          <div class="project-banner banner-amazon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="13.5" r="1.2"/><circle cx="15" cy="13.5" r="1.2"/></svg>
+          <div class="project-banner banner-weather" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>AI Chat Assistant</h3>
-            <p>An AI assistant chat interface built with Node and deployed on Render.</p>
+            <p>An AI assistant chat interface built with Node and deployed on Render. MCP server (7 tools).</p>
             <ul class="tags"><li>Node.js</li><li>AI</li><li>Render</li></ul>
             <a class="project-link" href="https://ai-bot-tqg9.onrender.com" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
         <article class="project-card reveal" data-tags="fullstack">
-          <div class="project-banner banner-weather" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 17.3 12 3.5 3.5 0 0 1 17 18z"/></svg>
+          <div class="project-banner banner-amazon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>Weather App — Django</h3>
-            <p>A Python/Django weather app using the OpenWeather API to search conditions
-               for any city.</p>
+            <p>A Python/Django weather app using the OpenWeather API to search conditions for any city. MCP server (7 tools).</p>
             <ul class="tags"><li>Python</li><li>Django</li><li>OpenWeather API</li><li>Render</li></ul>
             <a class="project-link" href="https://weather-app-uj8r.onrender.com" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
@@ -254,19 +240,147 @@
 
         <article class="project-card reveal" data-tags="fullstack">
           <div class="project-banner banner-store" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
           </div>
           <div class="project-body">
             <h3>QR Exporting</h3>
-            <p>A production Laravel app for product and QR management: role-based admin,
-               categories and collections, CSV import/export, QR label printing, Burmese PDF
-               export, activity log and an English/Myanmar toggle, backed by Neon Postgres
-               and deployed on Render with Docker.</p>
+            <p>A production Laravel app for product and QR management: role-based admin, categories and collections, CSV import/export, QR label printing, Burmese PDF export, activity log and an English/Myanmar toggle, backed by Neon Postgres and deployed on Render with Docker. MCP server (9 tools).</p>
             <ul class="tags"><li>Laravel</li><li>PHP</li><li>Docker</li><li>PostgreSQL</li><li>Render</li></ul>
             <a class="project-link" href="https://qr-export-development.onrender.com" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-ev" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Expense Tracker</h3>
+            <p>A personal finance web app for tracking income and expenses: monthly income / expenses / balance summaries in GBP, category breakdown charts, search, and full add / edit / delete — password-protected, with PostgreSQL persistence. MCP server (21 tools).</p>
+            <ul class="tags"><li>JavaScript</li><li>PostgreSQL</li><li>Neon</li><li>Vercel</li></ul>
+            <a class="project-link" href="https://linn-expense-tracker.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-nasa" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Exam Revision App</h3>
+            <p>A study-planning web app with live exam countdowns, a weekly revision-plan checklist with progress tracking, flashcards by module, and a quiz mode that records what you know — password-protected, with PostgreSQL persistence. MCP server (22 tools).</p>
+            <ul class="tags"><li>JavaScript</li><li>PostgreSQL</li><li>Neon</li><li>Vercel</li></ul>
+            <a class="project-link" href="https://linn-exam-revision.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="ai fullstack mcp">
+          <div class="project-banner banner-weather" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>AI Dashboard</h3>
+            <p>One dashboard over all 21 of my projects&#x27; MCP servers — 495 tools, live health checks and a JSON error log.</p>
+            <ul class="tags"><li>MCP</li><li>JavaScript</li><li>Vercel</li></ul>
+            <a class="project-link" href="https://linn-ai-dashboard.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-amazon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Bank Application</h3>
+            <p>A Zable-style demo banking app: accounts with sort codes, deposits, withdrawals and transfers, virtual cards with full card details, savings goals, scheduled payments and direct debits, payees, credit score, loans, rewards and statement export — backed by a real database with its own MCP server (41 tools).</p>
+            <ul class="tags"><li>Node.js</li><li>PostgreSQL</li><li>MCP</li></ul>
+            <a class="project-link" href="https://linn-bank-app.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-store" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Linn Eats — Food Delivery</h3>
+            <p>Full food delivery platform: restaurants, menus, cart, promo codes, checkout, live order tracking with map, reviews, loyalty points, chat, rider view and admin analytics. Neon PostgreSQL + MCP server (19 tools).</p>
+            <ul class="tags"><li>Delivery</li><li>Neon</li><li>MCP</li></ul>
+            <a class="project-link" href="https://linn-eats.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-ev" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Changi Air — Airline Booking</h3>
+            <p>Demo airline booking platform: flight search, price calendar, seat selection, e-ticket, online check-in, flight status, baggage tracking, loyalty miles, airport guide, admin analytics and API logs. Neon PostgreSQL + MCP server (29 tools).</p>
+            <ul class="tags"><li>Airline</li><li>Neon</li><li>MCP</li></ul>
+            <a class="project-link" href="https://changi-air.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-nasa" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Airline Explorer</h3>
+            <p>Browse and check 293 airlines across 160 countries and 48 airports: detail, compare, alliances, regions, live flights via Aviationstack, OpenSky live map, flight checker, reviews and favourites. MCP server (21 tools).</p>
+            <ul class="tags"><li>Airlines</li><li>Live data</li><li>MCP</li></ul>
+            <a class="project-link" href="https://airline-explorer.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-weather" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Linn Hotels — Hotel Reservation</h3>
+            <p>Hotel reservation platform: search, booking, loyalty, promos, compare, chat, reviews and a full admin panel controlling the entire customer site design and content live. Neon PostgreSQL + MCP server (24 tools).</p>
+            <ul class="tags"><li>Hotels</li><li>Admin</li><li>MCP</li></ul>
+            <a class="project-link" href="https://linn-hotels.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="ai">
+          <div class="project-banner banner-amazon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Yan AI Companion</h3>
+            <p>A private AI companion chatbot with learning memory, built as a personal keepsake project. Password-protected, with MCP tools for status, chat, persona and memories. MCP server (13 tools).</p>
+            <ul class="tags"><li>AI</li><li>Chatbot</li><li>Neon</li><li>MCP</li></ul>
+            <a class="project-link" href="https://linn-yan-bot.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-store" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Linn Military Ops</h3>
+            <p>Demo military operations command software: personnel, units, missions, equipment, logistics, live map, intelligence, threats, vehicles, duty, leave, budget, incidents, weather and alerts — fictional demo data, admin panel and 39 MCP tools.</p>
+            <ul class="tags"><li>Full-stack</li><li>Neon</li><li>MCP</li><li>Maps</li></ul>
+            <a class="project-link" href="https://linn-military.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+        <article class="project-card reveal" data-tags="fullstack">
+          <div class="project-banner banner-ev" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10"/></svg>
+          </div>
+          <div class="project-body">
+            <h3>Linn Binance</h3>
+            <p>Demo crypto exchange: live public prices, charts, order book, futures, earn/staking, P2P, convert, NFT marketplace, launchpad, copy trading, trading bots and referral — fictional demo balance, no real trading, 121 MCP tools.</p>
+            <ul class="tags"><li>Full-stack</li><li>Neon</li><li>MCP</li><li>Crypto</li></ul>
+            <a class="project-link" href="https://linn-binance.vercel.app" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -290,7 +404,7 @@
           <li>Data prepared for a physics-informed neural network (PINN) with leakage-safe splits.</li>
         </ul>
         <ul class="diss-stats" id="dissStats">
-          <li><strong data-count="102647" data-format="comma">0</strong><span>HPPC samples</span></li>
+          <li><strong data-count="102647" data-format="comma">102,647</strong><span>HPPC samples</span></li>
           <li><strong data-count="64">0</strong><span>current pulses</span></li>
           <li><strong>25.08 mΩ</strong><span>median R₀</span></li>
           <li><strong>0.976</strong><span>R²</span></li>
