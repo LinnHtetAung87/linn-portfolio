@@ -34,19 +34,21 @@
       +'<div style="font-size:13px;opacity:.75;margin-bottom:16px">'+rnd(24)+'</div>'
       +'<input id="linn-lock-pw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password" inputmode="text" enterkeyhint="go" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #444;background:#0d0d1f;color:#fff;font-size:16px;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:manipulation;-webkit-text-security:disc">'
       +'<div id="linn-lock-err" style="color:#ff7b7b;font-size:13px;min-height:18px;margin:8px 0"></div>'
-      +'<button id="linn-lock-btn" style="width:100%;padding:12px;border:0;border-radius:10px;background:#6c5ce7;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Unlock</button></div>';
+      +'<button id="linn-lock-btn" style="width:100%;padding:12px;border:0;border-radius:10px;background:#6c5ce7;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Unlock</button>'
+      +'<button id="linn-lock-prompt" style="width:100%;padding:12px;margin-top:10px;border:1px solid #555;border-radius:10px;background:transparent;color:#fff;font-size:15px;cursor:pointer">⌨️ Password ရိုက်ရန် နှိပ်ပါ</button></div>';
     document.body.appendChild(d);
     document.body.style.overflow='hidden';
-    var input=d.querySelector('#linn-lock-pw'), btn=d.querySelector('#linn-lock-btn'), err=d.querySelector('#linn-lock-err');
-    function attempt(){
-      var pw=input.value; if(!pw){err.textContent='Password ထည့်ပါ';return;}
+    var input=d.querySelector('#linn-lock-pw'), btn=d.querySelector('#linn-lock-btn'), err=d.querySelector('#linn-lock-err'), pbtn=d.querySelector('#linn-lock-prompt');
+    function attempt(given){
+      var pw=(typeof given==='string')?given:input.value; if(!pw){err.textContent='Password ထည့်ပါ';return;}
       btn.disabled=true; btn.textContent='...'; err.textContent='';
       fetch('https://linn-portfolio-lac.vercel.app/api/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})})
         .then(function(r){ if(r.ok){ try{localStorage.setItem(KEY,String(Date.now()));}catch(e){} location.reload(); }
           else { err.textContent='Password မှားနေတယ်'; btn.disabled=false; btn.textContent='Unlock'; input.select(); } })
         .catch(function(){ err.textContent='Network error — ထပ်ကြိုးစားပါ'; btn.disabled=false; btn.textContent='Unlock'; });
     }
-    btn.addEventListener('click',attempt);
+    btn.addEventListener('click',function(){attempt();});
+    pbtn.addEventListener('click',function(){ var v=window.prompt('Password'); if(v) attempt(v); });
     input.addEventListener('keydown',function(e){ if(e.key==='Enter') attempt(); });
     // No autofocus: on Android Chrome a programmatically focused input
     // often will not open the keyboard when tapped. Focus on tap instead.
