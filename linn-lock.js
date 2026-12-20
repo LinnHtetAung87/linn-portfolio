@@ -32,7 +32,7 @@
       +'<div style="font-size:40px">🔒</div>'
       +'<div style="font-size:18px;font-weight:700;margin:8px 0 4px">Password</div>'
       +'<div style="font-size:13px;opacity:.75;margin-bottom:16px">'+rnd(24)+'</div>'
-      +'<input id="linn-lock-pw" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #444;background:#0d0d1f;color:#fff;font-size:16px">'
+      +'<input id="linn-lock-pw" type="password" autocomplete="current-password" placeholder="Password" inputmode="text" enterkeyhint="go" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #444;background:#0d0d1f;color:#fff;font-size:16px;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:manipulation">'
       +'<div id="linn-lock-err" style="color:#ff7b7b;font-size:13px;min-height:18px;margin:8px 0"></div>'
       +'<button id="linn-lock-btn" style="width:100%;padding:12px;border:0;border-radius:10px;background:#6c5ce7;color:#fff;font-size:16px;font-weight:700;cursor:pointer">Unlock</button></div>';
     document.body.appendChild(d);
@@ -48,7 +48,10 @@
     }
     btn.addEventListener('click',attempt);
     input.addEventListener('keydown',function(e){ if(e.key==='Enter') attempt(); });
-    setTimeout(function(){input.focus();},50);
+    // No autofocus: on Android Chrome a programmatically focused input
+    // often will not open the keyboard when tapped. Focus on tap instead.
+    d.addEventListener('click',function(e){ if(e.target!==btn) input.focus(); });
+    input.addEventListener('touchend',function(){ input.focus(); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',lock); else lock();
 })();
