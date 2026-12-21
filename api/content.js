@@ -78,6 +78,72 @@ async function readBody(req) {
 
 
 
+// One-time idempotent migration (2026-12-21): Linn Go Shop is project 24.
+// Saved DB content overrides the static fallback, so on GET this adds the
+// Go Shop project and updates the 23/532 counts to 24/544 in place, then
+// persists. Safe to run repeatedly; remove after it has run in production.
+function migrateGoShop(data) {
+  if (!data || typeof data !== "object" || !Array.isArray(data.projects)) {
+    return false;
+  }
+  let changed = false;
+  const hasShop = data.projects.some(function (x) {
+    return x && typeof x.link === "string" &&
+      x.link.indexOf("linn-go-shop.vercel.app") !== -1;
+  });
+  if (!hasShop) {
+    data.projects.push({
+      title: "MAISON LINN \u2014 Linn Go Shop",
+      link: "https://linn-go-shop.vercel.app",
+      category: "fullstack mcp",
+      tags: ["Go", "E-commerce", "MCP"],
+      description: "Luxury-style demo e-commerce store built in Go " +
+        "(standard library only) under my own MAISON LINN brand (not " +
+        "affiliated with any luxury house): 24 demo products across " +
+        "jewellery, watches, accessories and fragrance, " +
+        "search/filter/sort, cart, wishlist, promo codes and demo " +
+        "checkout \u2014 no real money or delivery. English/Burmese " +
+        "interface and admin panel. MCP server (12 tools).",
+    });
+    changed = true;
+  }
+  function fixText(v) {
+    if (typeof v !== "string") return v;
+    const out = v
+      .replace(/Twenty-three/g, "Twenty-four")
+      .replace(/23 live personal projects \(532 MCP tools/g,
+        "24 live personal projects (544 MCP tools")
+      .replace(/all 23 of my projects' MCP servers \u2014 532 tools/g,
+        "all 24 of my projects' MCP servers \u2014 544 tools");
+    if (out !== v) changed = true;
+    return out;
+  }
+  if (Array.isArray(data.stats)) {
+    data.stats.forEach(function (st) {
+      if (!st) return;
+      if (st.label === "live apps deployed" && st.value !== "24") {
+        st.value = "24"; changed = true;
+      }
+      if (st.label === "MCP tools shipped" && st.value !== "544") {
+        st.value = "544"; changed = true;
+      }
+    });
+  }
+  if (data.site && Array.isArray(data.site.aboutMore)) {
+    data.site.aboutMore = data.site.aboutMore.map(fixText);
+  }
+  if (typeof data.about === "string") data.about = fixText(data.about);
+  if (data.resume && typeof data.resume.profile === "string") {
+    data.resume.profile = fixText(data.resume.profile);
+  }
+  data.projects.forEach(function (x) {
+    if (x && typeof x.description === "string") {
+      x.description = fixText(x.description);
+    }
+  });
+  return changed;
+}
+
 module.exports = async function handler(req, res) {
   const db = getPool();
   if (!db) return sendJson(res, 503, { error: "not configured" });
@@ -89,7 +155,15 @@ module.exports = async function handler(req, res) {
         "SELECT data FROM portfolio_content WHERE id = 1"
       );
       const data = result.rows.length ? result.rows[0].data : {};
-      return sendJson(res, 200, data && typeof data === "object" ? data : {});
+      const obj = data && typeof data === "object" ? data : {};
+      if (migrateGoShop(obj)) {
+        await db.query(
+          "INSERT INTO portfolio_content (id, data, updated_at) VALUES (1, $1::jsonb, now()) " +
+            "ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()",
+          [JSON.stringify(obj)]
+        );
+      }
+      return sendJson(res, 200, obj);
     }
 
     if (req.method === "POST") {
